@@ -282,7 +282,7 @@ footer{text-align:center;margin:21px auto 0;font-size:12px}
 }
 @media(max-width:730px){
   .app{padding:18px 12px 32px}.topbar{margin-bottom:16px;gap:12px}
-  .brand h1{font-size:19px}.brand p{font-size:11.5px}.brand{gap:9px}.logo{width:39px;height:39px;font-size:21px}
+  .brand h1{font-size:19px}.brand p{font-size:11.5px;text-wrap:balance}.brand{gap:9px}.logo{width:39px;height:39px;font-size:21px}
   .top-actions{flex:1 1 100%;gap:6px}
   .top-actions button{flex:1;justify-content:center;white-space:nowrap;gap:4px;padding:9px 3px}
   .top-actions svg{width:16px;height:16px}
@@ -316,4 +316,74 @@ footer{text-align:center;margin:21px auto 0;font-size:12px}
 @media(max-width:480px){
   .blank-row{grid-template-columns:1fr auto;gap:6px}
   .blank-row select{grid-row:2;grid-column:1/-1}
+}
+
+/* 首页复习计划 */
+.study-strip{display:grid;grid-template-columns:1.6fr 1fr;margin-bottom:18px;border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);background:white;overflow:hidden}
+.study-log,.exam-clock{padding:16px 22px 18px;min-width:0}
+.exam-clock{background:linear-gradient(115deg,#f9fbff,#edf4ff);border-left:1px solid var(--line)}
+.study-heading,.study-heading h2,.study-body,.study-actions,#editGoal span{display:flex;align-items:center}
+.study-heading{gap:12px}
+.study-heading h2,#studyTitle{font-weight:700;font-size:17px;margin:0;gap:7px;line-height:1.5}
+.study-strip .icon{stroke:currentColor;fill:none;stroke-linejoin:round;stroke-linecap:round;stroke-width:1.8;color:var(--blue)}
+#streak,#examLabel,#editGoal span{font-size:13px;color:var(--muted)}
+#streak{font-variant-numeric:tabular-nums}
+.study-action{margin-left:auto;border:1px solid #d2e0fc;border-radius:9px;background:white;color:var(--blue-dark);padding:6px 12px;min-height:34px;font-size:13px;font-weight:600}
+.study-action:hover,#editGoal:hover{background:var(--blue-soft)}
+#checkIn{color:white;background:var(--blue);border:none}
+#checkIn:disabled{color:#096b50;background:#e4f7ef;cursor:default}
+.study-body{margin-top:9px;gap:5%}
+#studyWeek{display:grid;grid-template-columns:repeat(7,1fr);flex:1;list-style:none;padding:0;margin:0;text-align:center;font-size:12px;color:var(--muted)}
+#studyWeek span{display:grid;place-items:center;width:31px;height:31px;margin:4px auto 0;background:#f3f6fb;border-radius:50%;font-size:13px;font-weight:600}
+#studyWeek [aria-current] span{box-shadow:inset 0 0 0 1.5px var(--blue);background:white;color:var(--blue)}
+#studyWeek li.checked span{background:#087b5f;color:white;box-shadow:none;font-size:16px}
+#editGoal{flex:0 0 32%;padding:4px 10px 6px;text-align:left;border:0;border-radius:10px;background:#f6f9ff}
+#editGoal span{justify-content:space-between}
+#editGoal .icon{width:14px;height:14px}
+#editGoal strong{display:block;font-size:16px;line-height:1.65}
+#goalProgress{width:100%;height:5px;display:block;border:none;border-radius:5px;overflow:hidden;appearance:none;background:#dce7fa}
+#goalProgress::-webkit-progress-bar{background:#dce7fa}
+#goalProgress::-webkit-progress-value{background:var(--blue)}
+#goalProgress::-moz-progress-bar{background:var(--blue)}
+#remaining{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px;padding:10px 0 1px;font-weight:650;font-size:17px;color:#1c438e;font-variant-numeric:tabular-nums}
+#remaining b{font-size:24px;line-height:1.4;color:#174fbb}
+#remaining small{margin-right:3px}
+#studyDialog{color:var(--ink);width:min(410px,94vw);padding:22px;border:1px solid var(--line);border-radius:18px;box-shadow:0 12px 44px #0f224338}
+#studyDialog::backdrop{background:#14294966}
+#studyDialog label{display:block;font-size:14px;font-weight:600;margin:16px 0 8px}
+#studyDialog input{display:block;width:100%;min-width:0;max-width:100%;height:44px;border-radius:9px;background:white;border:1px solid #bbc9e0;padding:8px 10px;margin-top:6px;font-size:16px;color:var(--ink)}
+#studyDialog p,#dailyResult{font-size:13px;line-height:1.75;color:var(--muted);margin:8px 0}
+#planError{color:#ac3029;font-size:14px}
+.study-actions{gap:8px;justify-content:flex-end;margin-top:18px}
+.study-actions button{min-height:40px;font-size:14px;padding:8px 16px}
+#removeExam{border:none;color:#a12236;background:none;margin-right:auto;padding:4px}
+#studyDialog [hidden]{display:none}
+#dailyResult{color:#07694f;font-weight:600;margin:0 0 14px}
+@media(max-width:940px){
+ .study-strip{grid-template-columns:1.5fr 1fr}
+ .study-log,.exam-clock{padding:14px}
+ .study-body{gap:10px}
+ #remaining b{font-size:21px}
+}
+@media(max-width:730px){
+ .study-strip{grid-template-columns:1fr;margin-bottom:12px;border-radius:14px}
+ .study-log,.exam-clock{padding:12px 14px}
+ .study-heading{gap:8px}
+ .study-heading h2{font-size:15px;gap:5px}
+ .study-action{padding:5px 9px}
+ #streak,#examLabel,#editGoal span{font-size:12px}
+ #studyWeek span{width:25px;height:25px;font-size:12px}
+ #editGoal{padding:4px 7px 6px}
+ #editGoal strong{font-size:14px}
+ .exam-clock{border-top:1px solid var(--line);border-left:none}
+ #remaining{padding-top:2px;font-size:15px}
+ #remaining b{font-size:20px}
+ .exam-clock.unset #remaining{display:none}
+}
+@media(max-width:360px){
+ #studyWeek span{width:22px;height:22px}
+ .study-body{gap:6px}
+ .study-log,.exam-clock{padding:11px 9px}
+ #editGoal strong{font-size:12px}
+ .study-heading h2 .icon{display:none}
 }

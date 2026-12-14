@@ -6,7 +6,7 @@
 
 [下载项目 ZIP](https://github.com/gucheng212/usst-metalwork-quiz/archive/refs/heads/main.zip) · [查看全部截图](docs/screenshots/) · [题库与合并记录](data/README.md) · [原版说明](legacy/README.md)
 
-![刷题首页，已选择车削章节，从 57 道重点题里随机抽取 20 道，右侧可切换章节](docs/screenshots/start.png)
+![刷题首页展示每日打卡、今日目标、考试倒计时设置，以及车削重点题的练习设置](docs/screenshots/start.png)
 
 ## 开始使用
 
@@ -14,6 +14,14 @@
 - **离线练习**　下载并完整解压仓库，保留 `src/` 和 `data/` 文件夹，用 Edge 或 Chrome 打开根目录的 `index.html`。
 
 如果只想携带一个文件，按[单文件打包说明](CONTRIBUTING.md)生成独立 HTML。打包后可以直接复制该文件。
+
+## 每日打卡和考试倒计时
+
+- **每日打卡**　点击首页的「今日打卡」，或完成当天第一道题自动打卡。最近七天的记录里，绿色对勾代表已打卡。今天尚未打卡时，连续天数显示到昨天。
+- **今日目标**　点击进度条调整目标，默认每天 10 题。刷题提交后计入，背题时点击「下一题」或「完成背题」计入。模拟考试交卷后只计已答题。三种模式按题号去重，每天从零开始。
+- **考试倒计时**　点击「设置考试」，按个人安排填写日期。只填日期时显示剩余日历天数，填写开考时间后显示到秒。点击「修改时间」可调整或清除倒计时。模拟卷仍然不限时。
+
+以上功能以设备的本地日期和时间为准。打卡记录、目标和考试时间只保存在当前浏览器中，清除网站数据会移除这些记录。
 
 ## 手机端练习
 
@@ -75,6 +83,7 @@
 | 路径 | 用途 |
 | --- | --- |
 | [index.html](index.html) · [共用判题脚本](src/questions-ui.js) · [src/app.js](src/app.js) · [src/style.css](src/style.css) | 升级版入口、交互与样式 |
+| [src/study.js](src/study.js) | 打卡记录、每日目标与考试倒计时 |
 | [legacy/](legacy/) | 原版入口、脚本、样式和独立说明 |
 | [data/questions.js](data/questions.js) | 两版共用的题库，每道题占一行 |
 | [docs/screenshots/](docs/screenshots/) | 桌面与手机尺寸的实际操作截图，使用独立的示例进度 |

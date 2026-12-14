@@ -1,4 +1,4 @@
-/* global BANK */
+/* global BANK, study */
 const $ = (id) => document.getElementById(id);
 const WRONG_KEY = 'jgb_quiz_wrong_v1';
 const SETTINGS_KEY = 'jgb_quiz_settings_v1';
@@ -108,7 +108,7 @@ function selectMode(m){
   homeMode=m;writeStore('jgb_mode',m);updateHome();
 }
 function goHome(){
-  state=null;showView('home');buildChapterOptions();renderChapterStats();updateWrongUi();
+  state=null;showView('home');study.refresh();buildChapterOptions();renderChapterStats();updateWrongUi();
   $('favCount').textContent=favorites.size;updateHome();
 }
 function showView(name){
@@ -158,6 +158,7 @@ function countType(t) {
 }
 
 function init() {
+  study.init();
   const keyCount = BANK.filter((q) => q.key).length;
   $('bankMeta').textContent = `共 ${BANK.length} 题 · 重点 ${keyCount} · 判断 ${countType('判断')} / 单选 ${countType('单选')} / 多选 ${countType('多选')} / 特殊 ${countType('特殊')}`;
   updateScopeLabels();
@@ -593,12 +594,14 @@ function mark(q,correct){
 function submitAnswer(){
   const {mode,idx,questions,picks,done}=state;
   if(mode!=='practice'||done[idx]||!canSubmit(questions[idx],picks[idx]))return;
+  study.record([questions[idx]]);
   done[idx]=true;mark(questions[idx],checkAnswer(questions[idx],picks[idx]));
   saveWrongBook();updateWrongUi();renderQuestion();
 }
 function nextQuestion(){
   if(!state||state.finished)return;
   if(state.mode==='practice'&&!state.done[state.idx])return;
+  if(state.mode==='learn')study.record([state.questions[state.idx]]);
   if(state.idx<state.questions.length-1)return jump(state.idx+1);
   if(state.mode==='exam')handIn();else showResult();
 }
@@ -625,7 +628,9 @@ function showResult(){
     const right=total-missed.length,blank=picks.filter(a=>!a.length).length;
     state.missed=missed.map(r=>r.q);
     if(exam){
-      records.forEach(r=>{if(r.selected.length)mark(r.q,r.correct)});
+      const answered=records.filter(r=>r.selected.length);
+      if(answered.length)study.record(answered.map(r=>r.q));
+      answered.forEach(r=>mark(r.q,r.correct));
       saveWrongBook();updateWrongUi();
     }
     $('resultTitle').textContent=exam?'模拟考试 · 正确率':right===total?'全部答对！':'刷题完成 · 正确率';
@@ -646,6 +651,7 @@ function showResult(){
       item.append(title,body);wrap.appendChild(item);
     });
   }
+  study.showResult();
   showView('result');
 }
 init();

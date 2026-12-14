@@ -43,16 +43,17 @@ console.log('题库通过检查，共', bank.length,'题。未发现题型异常
 for (const {entry,dir} of versions) {
   const html=read(entry)
   const scripts=[...html.matchAll(/<script src="([^"]+)"><\/script>/g)].map(m=>m[1])
-  assert.equal(scripts.length,3)
+  assert.equal(scripts.length,dir?3:4)
   assert.equal(read(dir+scripts[0]),read('data/questions.js'))
   const shared=read(dir+scripts[1])
   assert.equal(shared,read('src/questions-ui.js'))
-  const app=read(dir+scripts[2])
+  const planner=dir?'':read(scripts[2])
+  const app=read(dir+scripts.at(-1))
   const css=html.match(/<link rel="stylesheet" href="([^"]+)">/)[1]
   assert(read(dir+css).length>0)
   const elements=[...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1])
   assert.equal(new Set(elements).size,elements.length)
-  for(const [,id] of (shared + app).matchAll(/\$\('([\w-]+)'\)/g))assert(elements.includes(id),entry+' 缺少 '+id)
+  for(const [,id] of (shared + planner + app).matchAll(/\$\('([\w-]+)'\)/g))assert(elements.includes(id),entry+' 缺少 '+id)
   assert.match(app,/\ninit\(\);\s*$/)
   const cache=new Map()
   const context=vm.createContext({
@@ -63,6 +64,7 @@ for (const {entry,dir} of versions) {
   })
   vm.runInContext(read('data/questions.js'),context)
   vm.runInContext(shared,context)
+  if (planner) vm.runInContext(planner,context)
   vm.runInContext(app.replace(/\ninit\(\);\s*$/,''),context)
   const test = s=>vm.runInContext(s,context,{timeout:15000})
   test("for(const q of BANK){assert(checkAnswer(q,[...q.answer]),q.id);assert(!checkAnswer(q,[]),q.id)}")
@@ -79,6 +81,35 @@ for (const {entry,dir} of versions) {
     assert.equal(buildQuestionList({type:'特殊',chapter:'all',count:'all'})[0],special)
   `)
   if(!dir) {
+    test(`
+      const eve = new Date(2026,11,31,23,59,59);
+      const jan = new Date(2027,0,1,0,0,0);
+      const checked = new Set(['2026-12-30','2026-12-31']);
+      assert.equal(study.streak(checked,jan),2);
+      checked.add('2027-01-01');
+      assert.equal(study.streak(checked,jan),3);
+      assert.equal(study.streak(checked,new Date(2027,0,3)),0);
+      const target = {date:'2027-01-01',time:'00:00'};
+      assert.equal(study.countdown(target,eve).seconds,1);
+      assert.equal(study.countdown(target,jan).seconds,0);
+      assert.equal(study.countdown({date:'2027-01-01'},eve).days,1);
+      assert.equal(study.countdown({date:'2027-01-01'},jan).days,0);
+      assert.equal(study.countdown({date:'2028-03-01'},new Date(2028,1,28,18)).days,2);
+      assert.equal(study.countdown({date:'2027-02-29'},jan),null);
+      assert.equal(study.countdown({date:'2027-01-01',time:'24:00'},jan),null);
+      study.record([],eve);
+      study.record([],eve);
+      const log = () => readStore('jgb_checkins_v1');
+      assert.equal(log().dates.length,1);
+      assert.equal(log().ids.length,0);
+      study.record([BANK[0],BANK[1],BANK[0]],eve);
+      study.record([BANK[1]],eve);
+      assert.equal(log().ids.length,2);
+      study.record([BANK[0]],jan);
+      assert.equal(log().ids.length,1);
+      assert.equal(log().dates.length,2);
+    `)
+    console.log('每日打卡、连续天数、题号去重、跨年和闰日倒计时通过检查。')
     test(`
       const old = restoreDraft({mode:'practice',ids:['S180','S341','S164','M103'],idx:1,
         picks:[['A'],['A','D'],[],['C']],done:[true,true,false,true]},'practice')

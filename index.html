@@ -90,6 +90,53 @@
               </i>
             </button>
           </div>
+          <section class="study-strip" aria-label="复习计划">
+            <div class="study-log">
+              <div class="study-heading">
+                <h2><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18M8 15l3 3 5-5"/></svg>每日打卡</h2>
+                <span id="streak"></span>
+                <button type="button" class="study-action" id="checkIn">今日打卡</button>
+              </div>
+              <div class="study-body">
+                <ol id="studyWeek" aria-label="最近七天的打卡记录"></ol>
+                <button type="button" id="editGoal" aria-haspopup="dialog">
+                  <span>今日目标 <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l4 4m-1-7 4 4-13 13-6 2 2-6z"/></svg></span>
+                  <strong id="goalText"></strong>
+                  <progress id="goalProgress" aria-label="今日学习进度" max="10" value="0"></progress>
+                </button>
+              </div>
+            </div>
+            <div class="exam-clock">
+              <div class="study-heading">
+                <h2><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l4 2"/></svg>考试倒计时</h2>
+                <button type="button" class="study-action" id="editExam" aria-haspopup="dialog">设置考试</button>
+              </div>
+              <div id="remaining" role="timer"></div>
+              <div id="examLabel"></div>
+            </div>
+          </section>
+          <dialog id="studyDialog" aria-labelledby="studyTitle">
+            <form id="studyForm">
+              <h2 id="studyTitle"></h2>
+              <div id="goalFields">
+                <label>每天学习题数<input id="goalInput" type="number" min="1" step="1" inputmode="numeric" required></label>
+                <p id="goalHelp"></p>
+                <p>刷题提交、背题翻到下一题或完成背题、模考交卷后已答的题都计入进度。每天同一道题只计一次。</p>
+                <p>完成第一题会自动打卡，也可以在首页手动打卡。</p>
+              </div>
+              <div id="examFields">
+                <label>考试日期<input type="date" id="examDate" max="9999-12-31" required></label>
+                <label>开考时间（选填）<input type="time" id="examTime"></label>
+                <p>按设备本地时间倒计时。只选日期时按日历天数计算，考试当天显示「今天考试」。</p>
+              </div>
+              <div id="planError" role="alert"></div>
+              <div class="study-actions">
+                <button type="button" id="removeExam">清除倒计时</button>
+                <button type="button" class="ghost" id="cancelPlan">取消</button>
+                <button type="submit" class="primary">保存</button>
+              </div>
+            </form>
+          </dialog>
           <div id="resumeBox" class="panel hidden">
             <div>
               <b id="resumeTitle"></b>
@@ -186,7 +233,7 @@
               <p>正确率按答对题数除以 65 计算。未答题不计对，可在结果中查看解析。</p>
             </aside>
           </div>
-          <footer>进度、收藏和错题保存在当前浏览器中，请用同一浏览器打开同一份文件。</footer>
+          <footer>学习记录和考试时间只保存在当前浏览器中。</footer>
         </section>
         <section id="quizView" class="view hidden">
           <div class="quiz-head">
@@ -275,6 +322,7 @@
             <h2 id="resultTitle">练习完成</h2>
             <div id="resultScore" class="big-score">0%</div>
             <div id="resultStats" class="result-stats"></div>
+            <div id="dailyResult"></div>
             <div class="result-actions">
               <button id="retryWrongBtn" class="primary hidden" type="button">只刷本次错题</button>
               <button id="againBtn" class="ghost" type="button">再来一组</button>
@@ -287,6 +335,7 @@
     </div>
     <script src="data/questions.js"></script>
     <script src="src/questions-ui.js"></script>
+    <script src="src/study.js"></script>
     <script src="src/app.js"></script>
   </body>
 </html>
