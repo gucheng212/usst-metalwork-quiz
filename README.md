@@ -1,6 +1,8 @@
+**[▶ 点击在线刷题 · 无需下载或登录](https://gucheng212.github.io/usst-metalwork-quiz/)**
+
 # 金工实习 B · 刷题与模考
 
-**14 个章节，964 道题，214 道重点题。** 可以按章节刷题、对照解析背题，也可以随机抽一套 65 题的模拟卷。下载后离线使用，无需注册，进度保存在当前浏览器。
+**14 个章节，964 道题，214 道重点题。** 可以按章节刷题、对照解析背题，也可以随机抽一套 65 题的模拟卷。支持在线使用和下载后离线练习。进度保存在当前浏览器，在线版与本地文件的记录各自独立。
 
 [下载项目 ZIP](https://github.com/gucheng212/usst-metalwork-quiz/archive/refs/heads/main.zip) · [查看全部截图](docs/screenshots/) · [题库与合并记录](data/README.md) · [原版说明](legacy/README.md)
 
@@ -8,9 +10,8 @@
 
 ## 开始使用
 
-1. 下载并完整解压仓库，保留 `src/` 和 `data/` 文件夹。
-2. 用 Edge 或 Chrome 打开根目录的 [index.html](index.html)。在 GitHub 浏览文件时看到的是网页源码。
-3. 初次复习可以先选「背题模式」阅读一个章节，再切换到「刷题模式」检验记忆。需要练习整卷时，选择「模拟考试」。
+- **在线练习**　打开[刷题网页](https://gucheng212.github.io/usst-metalwork-quiz/)，选择章节和题量，点击「开始刷题」。想先看答案可以切换到「背题模式」，需要练习整卷时选择「模拟考试」。
+- **离线练习**　下载并完整解压仓库，保留 `src/` 和 `data/` 文件夹，用 Edge 或 Chrome 打开根目录的 `index.html`。
 
 如果只想携带一个文件，按[单文件打包说明](CONTRIBUTING.md)生成独立 HTML。打包后可以直接复制该文件。
 
