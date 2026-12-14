@@ -3,36 +3,56 @@ import { existsSync } from 'node:fs'
 import vm from 'node:vm'
 import { root, read, bank, versions } from './shared.mjs'
 
-const ids = new Set()
-const exceptions = []
+const ids = new Set(), aliases = new Set(), seen = new Set()
+function identity({id,num,aliases,...rest}) {
+  // 仅统一排版差异，保留空的位置、标点含义及所有选项的顺序。
+  rest.stem = rest.stem.replaceAll('\u00a0',' ').replaceAll('，',',').replace(/ *_{2,} */g,'________')
+  return JSON.stringify(rest)
+}
 for (const q of bank) {
   assert(q.id && !ids.has(q.id), '重复或缺失编号 ' + q.id)
   ids.add(q.id)
-  assert(q.stem && q.chapter && q.answer && ['单选','多选','判断'].includes(q.type), q.id)
+  assert(!seen.has(identity(q)), '整题重复 ' + q.id)
+  seen.add(identity(q))
+  for (const old of q.aliases || []) {
+    assert(!aliases.has(old))
+    aliases.add(old)
+  }
+  assert(q.stem && q.chapter && q.answer && ['单选','多选','判断','特殊'].includes(q.type), q.id)
   const keys = q.options.map(o => o.key)
   assert(keys.length >= 2 && new Set(keys).size === keys.length, q.id)
   assert([...q.answer].every(k => keys.includes(k)), '找不到答案选项 ' + q.id)
-  if ((q.type === '多选') !== (new Set(q.answer).size > 1)) exceptions.push(q.id)
+  if (q.type === '特殊') {
+    assert.equal(q.id,'S341')
+    assert.equal(q.answer,'AAD')
+    assert.equal(q.blanks.length, q.answer.length)
+    assert.equal(q.stem.match(/_+/g).length, q.blanks.length)
+  } else if (q.type === '多选') {
+    assert(q.answer.length > 1 && new Set(q.answer).size === q.answer.length, q.id)
+  } else assert.equal(q.answer.length, 1, q.id)
+  if (q.type !== '判断') assert.equal(q.multi, q.type === '多选', q.id)
 }
-const counts = ['单选','多选','判断'].map(t => bank.filter(q => q.type === t).length)
-assert.deepEqual(counts, [380,199,401], '请核对题量和文档')
+assert.equal(aliases.size,16)
+for (const old of aliases) assert(!ids.has(old))
+const counts = ['单选','多选','判断','特殊'].map(t => bank.filter(q => q.type === t).length)
+assert.deepEqual(counts, [350,212,401,1], '请核对题量和文档')
 assert.equal(bank.filter(q => q.key).length,214)
 assert.equal(new Set(bank.map(q => q.chapter)).size,14)
-assert.equal(exceptions.length,19,'请核对题型异常清单')
-for (const id of exceptions) assert(read('data/README.md').includes(id),id)
-console.log('题库通过检查，共', bank.length,'题。已登记的题型异常',exceptions.length,'道。')
+console.log('题库通过检查，共', bank.length,'题。未发现题型异常或完整重复记录。')
 
 for (const {entry,dir} of versions) {
   const html=read(entry)
   const scripts=[...html.matchAll(/<script src="([^"]+)"><\/script>/g)].map(m=>m[1])
-  assert.equal(scripts.length,2)
+  assert.equal(scripts.length,3)
   assert.equal(read(dir+scripts[0]),read('data/questions.js'))
-  const app=read(dir+scripts[1])
+  const shared=read(dir+scripts[1])
+  assert.equal(shared,read('src/questions-ui.js'))
+  const app=read(dir+scripts[2])
   const css=html.match(/<link rel="stylesheet" href="([^"]+)">/)[1]
   assert(read(dir+css).length>0)
   const elements=[...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1])
   assert.equal(new Set(elements).size,elements.length)
-  for(const [,id] of app.matchAll(/\$\('([\w-]+)'\)/g))assert(elements.includes(id),entry+' 缺少 '+id)
+  for(const [,id] of (shared + app).matchAll(/\$\('([\w-]+)'\)/g))assert(elements.includes(id),entry+' 缺少 '+id)
   assert.match(app,/\ninit\(\);\s*$/)
   const cache=new Map()
   const context=vm.createContext({
@@ -42,11 +62,34 @@ for (const {entry,dir} of versions) {
     assert
   })
   vm.runInContext(read('data/questions.js'),context)
+  vm.runInContext(shared,context)
   vm.runInContext(app.replace(/\ninit\(\);\s*$/,''),context)
   const test = s=>vm.runInContext(s,context,{timeout:15000})
-  test("for(const q of BANK){assert(checkAnswer(q,q.options.filter(o=>isAnswerOption(q,o.key)).map(o=>o.key)),q.id);assert(!checkAnswer(q,[]),q.id)}")
+  test("for(const q of BANK){assert(checkAnswer(q,[...q.answer]),q.id);assert(!checkAnswer(q,[]),q.id)}")
+  test(`
+    const special = byId.get('S341')
+    for (const picks of ['AD','ADA','DAA','AAA','AAD','AADD']) {
+      assert.equal(checkAnswer(special,[...picks]),picks==='AAD')
+    }
+    assert(!canSubmit(special,['A','','D']))
+    assert.equal(displayCorrect(special),'钢件 A、铸件 A、硬质合金 D')
+    assert.equal([...savedIds(['S164','S180','S369'])].join(','),'S164,S361')
+    for (const id of ['M103','M158']) assert.equal(byId.get(id).type,'单选')
+    for (const id of ['S132','S189','S164']) assert.equal(byId.get(id).type,'多选')
+    assert.equal(buildQuestionList({type:'特殊',chapter:'all',count:'all'})[0],special)
+  `)
   if(!dir) {
-    test("for (let i=0;i<1000;i++){const a=makeExam();assert.equal(a.length,65);assert.equal(new Set(a.map(q=>q.stem)).size,65);assert(a.slice(0,30).every(q=>q.type==='单选'&&q.answer.length===1));assert(a.slice(30,35).every(q=>q.type==='多选'&&answerKeys(q).size>1));assert(a.slice(35).every(q=>q.type==='判断'))}")
+    test(`
+      const old = restoreDraft({mode:'practice',ids:['S180','S341','S164','M103'],idx:1,
+        picks:[['A'],['A','D'],[],['C']],done:[true,true,false,true]},'practice')
+      assert.equal(old.ids.join(','),'S164,S341,M103')
+      assert.equal(old.idx,1)
+      assert.equal(old.done.join(','),'true,false,true')
+      assert.equal(old.picks[1].length,0)
+      old.picks[1]=['A','','D']
+      assert.equal(restoreDraft(old,'practice').picks[1].join(','),'A,,D')
+    `)
+    test("for (let i=0;i<1000;i++){const a=makeExam();assert.equal(a.length,65);assert.equal(new Set(a.map(q=>q.stem.normalize('NFKC').replace(/[\\s_，。,.、？?]/g,''))).size,65);assert(a.slice(0,30).every(q=>q.type==='单选'&&q.answer.length===1));assert(a.slice(30,35).every(q=>q.type==='多选'&&answerKeys(q).size>1));assert(a.slice(35).every(q=>q.type==='判断'))}")
     test("const multi=BANK.find(q=>q.type==='多选'&&q.answer==='AB');assert(!checkAnswer(multi,['A']));assert(!checkAnswer(multi,['A','B','C']));assert(checkAnswer(multi,['B','A']))")
     test("for(const mode of ['practice','exam','learn']){let questions=makeExam();state={mode,questions,idx:30,picks:questions.map(()=>[]),done:questions.map(()=>false),config:{},source:'normal'};state.picks[30]=['A'];saveDraft()}drafts.clear();for(const mode of ['practice','exam','learn']){assert.equal(draft(mode).idx,30);assert.equal(draft(mode).picks[30][0],'A')}saveDraft(true);assert(!draft('learn')&&draft('exam')&&draft('practice'))")
     console.log('1,000 套试卷、全选判定和三种模式的独立存档通过检查。')

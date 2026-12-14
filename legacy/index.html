@@ -90,10 +90,11 @@
             </div>
             <h2 id="qStem" class="stem"></h2>
             <div id="options" class="options"></div>
-            <div id="multiHint" class="quiz-hint hidden">多选/多答案题：选好后稍等一下，会自动给出答案和解析；也可以按 Enter 立即查看。</div>
+            <div id="multiHint" class="quiz-hint hidden">多选题选好后稍等片刻即可查看解析，也可按 Enter 提交。</div>
             <div id="resultBox" class="result hidden"></div>
             <div class="q-actions">
               <button id="prevBtn" class="ghost" type="button">← 上一题</button>
+              <button id="submitBtn" class="primary hidden" type="button" disabled>提交答案</button>
               <button id="nextBtn" class="primary hidden" type="button">下一题 →</button>
             </div>
           </div>
@@ -120,7 +121,7 @@
                 <select id="bankChapterSelect"></select>
               </label>
               <label class="span-2">搜索
-                <input id="bankSearch" type="search" placeholder="输入题干或选项关键词">
+                <input id="bankSearch" type="search" placeholder="搜索题号、题干或选项">
               </label>
             </div>
             <div class="bank-actions">
@@ -150,6 +151,7 @@
       </main>
     </div>
     <script src="../data/questions.js"></script>
+    <script src="../src/questions-ui.js"></script>
     <script src="app.js"></script>
   </body>
 </html>

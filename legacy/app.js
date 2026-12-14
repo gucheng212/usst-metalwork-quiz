@@ -29,7 +29,7 @@ function shuffle(arr) {
   return a;
 }
 function loadWrongBook() {
-  try { return new Set(JSON.parse(localStorage.getItem(WRONG_KEY) || '[]')); }
+  try { return savedIds(JSON.parse(localStorage.getItem(WRONG_KEY) || '[]')); }
   catch (e) { return new Set(); }
 }
 function loadSettings() {
@@ -50,7 +50,7 @@ function countType(t) {
 
 function init() {
   const keyCount = BANK.filter((q) => q.key).length;
-  $('bankMeta').textContent = `共 ${BANK.length} 题 · 重点 ${keyCount} · 判断 ${countType('判断')} / 单选 ${countType('单选')} / 多选 ${countType('多选')}`;
+  $('bankMeta').textContent = `共 ${BANK.length} 题 · 重点 ${keyCount} · 判断 ${countType('判断')} / 单选 ${countType('单选')} / 多选 ${countType('多选')} / 特殊 ${countType('特殊')}`;
   updateScopeLabels();
   buildTypeOptions();
   if (settings.scope === 'key') $('scopeSelect').value = 'key';
@@ -85,7 +85,7 @@ function fillTypeOptions(sel) {
   const all = el('option', null, `全部题型（${BANK.length}）`);
   all.value = 'all';
   sel.appendChild(all);
-  ['判断', '单选', '多选'].forEach((t) => {
+  ['判断', '单选', '多选', '特殊'].forEach((t) => {
     const n = countType(t);
     if (!n) return;
     const o = el('option', null, `${t}（${n}）`);
@@ -231,12 +231,13 @@ function bindEvents() {
     goHome();
   });
   $('prevBtn').addEventListener('click', prevQuestion);
+  $('submitBtn').addEventListener('click', submitAnswer);
   $('nextBtn').addEventListener('click', nextQuestion);
   $('retryWrongBtn').addEventListener('click', retrySessionWrong);
   $('againBtn').addEventListener('click', again);
   $('homeBtn').addEventListener('click', goHome);
   document.addEventListener('keydown', (e) => {
-    if (e.key !== 'Enter') return;
+    if (e.key !== 'Enter' || e.target.closest('select,button')) return;
     if ($('quizView').classList.contains('hidden')) return;
     e.preventDefault();
     if (state && state.answered) nextQuestion();
@@ -273,7 +274,7 @@ function bankFiltered() {
     if (chapter !== 'all' && q.chapter !== chapter) return false;
     if (!inScope(q, scope)) return false;
     if (kw) {
-      const hay = (q.stem + ' ' + q.options.map((o) => o.key + ' ' + o.text).join(' ')).toLowerCase();
+      const hay = ([q.id, ...(q.aliases || [])].join(' ') + ' ' + q.stem + ' ' + q.options.map((o) => o.key + ' ' + o.text).join(' ')).toLowerCase();
       if (!hay.includes(kw)) return false;
     }
     return true;
@@ -299,10 +300,10 @@ function startBankQuiz() {
 function renderBankItem(q) {
   const item = el('div', 'bank-item');
   const meta = el('div', 'q-meta');
-  meta.appendChild(el('span', 'tag', q.type + (q.type === '单选' && q.multi ? '·多答案' : '')));
+  meta.appendChild(el('span', 'tag', q.type + '题'));
   meta.appendChild(el('span', 'tag light', q.chapter));
   if (q.key) meta.appendChild(el('span', 'tag key', '重点'));
-  meta.appendChild(el('span', 'q-number', `第 ${q.num} 题`));
+  meta.appendChild(el('span', 'q-number', q.id));
   item.appendChild(meta);
   item.appendChild(el('h3', 'stem', q.stem));
   const opts = el('div', 'bank-options');
@@ -437,7 +438,7 @@ function clearAutoSubmit() {
   if (multiTimer) { clearTimeout(multiTimer); multiTimer = null; }
 }
 function isMultiAnswer(q) {
-  return q.type === '多选' || (q.type === '单选' && q.multi);
+  return q.type === '多选';
 }
 function scheduleMultiSubmit() {
   clearAutoSubmit();
@@ -478,16 +479,23 @@ function renderQuestion() {
   const rec = state.records[state.idx];
   state.answered = !!rec;
   const multi = isMultiAnswer(q);
-  $('qType').textContent = q.type + (q.type === '单选' && q.multi ? '·多答案' : '');
+  $('qType').textContent = q.type === '特殊' ? '特殊题 · 顺序填空' : q.type + '题';
   $('qChapter').textContent = q.chapter;
   $('qKey').style.display = q.key ? '' : 'none';
-  $('qNumber').textContent = `第 ${q.num} 题`;
+  $('qNumber').textContent = q.id;
   $('qStem').textContent = q.stem;
   $('multiHint').classList.toggle('hidden', !multi || state.answered);
 
   const optionsEl = $('options');
   optionsEl.innerHTML = '';
-  q.options.forEach((opt) => {
+  const special = q.type === '特殊';
+  $('submitBtn').classList.toggle('hidden', !special || state.answered);
+  $('submitBtn').disabled = true;
+  if (special) {
+    renderBlanks(q, rec?.selected || [], state.answered, picks => {
+      $('submitBtn').disabled = !canSubmit(q, picks);
+    });
+  } else q.options.forEach((opt) => {
     const label = el('label', 'option');
     const input = document.createElement('input');
     input.type = multi ? 'checkbox' : 'radio';
@@ -532,29 +540,9 @@ function renderQuestion() {
 }
 
 function findSelected() {
+  const blanks = $('options').querySelectorAll('select');
+  if (blanks.length) return [...blanks].map(s => s.value);
   return [...$('options').querySelectorAll('input:checked')].map((i) => i.value);
-}
-function answerKeys(q) {
-  return new Set(String(q.answer).split(''));
-}
-function isAnswerOption(q, key) {
-  if (q.type === '判断') return key === q.answer;
-  return answerKeys(q).has(key);
-}
-function checkAnswer(q, selected) {
-  if (q.type === '判断') return selected.length === 1 && selected[0] === q.answer;
-  const ans = answerKeys(q);
-  const sel = new Set(selected);
-  return ans.size === sel.size && [...ans].every((k) => sel.has(k));
-}
-function displayCorrect(q) {
-  if (q.type === '判断') return q.answer === '√' ? '√（正确）' : '×（错误）';
-  return String(q.answer).split('').join('、');
-}
-function displaySelection(q, selected) {
-  if (!selected || !selected.length) return '未选';
-  if (q.type === '判断') return selected[0] === '√' ? '√（正确）' : '×（错误）';
-  return selected.join('、');
 }
 
 function submitAnswer() {
@@ -562,7 +550,7 @@ function submitAnswer() {
   clearAutoSubmit();
   const q = state.questions[state.idx];
   const selected = findSelected();
-  if (!selected.length) return;
+  if (!canSubmit(q, selected)) return;
   const correct = checkAnswer(q, selected);
   const rec = {q, selected, correct};
   state.answered = true;
@@ -573,6 +561,7 @@ function submitAnswer() {
   saveWrongBook();
   updateWrongUi();
 
+  if (q.type === '特殊') return renderQuestion();
   [...$('options').querySelectorAll('input')].forEach((inp) => { inp.disabled = true; });
   applyAnswerStyles(q);
   fillResultBox(q, selected, correct);
@@ -625,7 +614,7 @@ function showResult() {
     wrap.appendChild(el('h3', null, '本次错题'));
     wrong.forEach(({q, selected}) => {
       const item = el('details', 'wrong-item');
-      item.appendChild(el('summary', null, `[${q.type}] 第${q.num}题  ${q.stem}`));
+      item.appendChild(el('summary', null, `[${q.type}] ${q.id}  ${q.stem}`));
       const body = el('div', 'wrong-body');
       const line = el('div', 'ans-line');
       line.innerHTML = `你的答案：<strong>${escapeHtml(displaySelection(q, selected))}</strong>　正确答案：<strong>${escapeHtml(displayCorrect(q))}</strong>`;

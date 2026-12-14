@@ -14,7 +14,7 @@
 <path d="M554 151h25m-8 -7 8 7-8 7" fill="none" stroke="#1755bf" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
 <rect x="589" y="104" width="286" height="94" rx="12" fill="white"/>
 <text x="732" y="144" text-anchor="middle" font-size="23" font-weight="700" fill="#132b49">提交答案</text>
-<text x="732" y="176" text-anchor="middle" font-size="18" font-weight="500" fill="#48617b">多选题需手动确认</text>
+<text x="732" y="176" text-anchor="middle" font-size="18" font-weight="500" fill="#48617b">多选和特殊题手动确认</text>
 <path d="M879 151h25m-8 -7 8 7-8 7" fill="none" stroke="#1755bf" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
 <rect x="914" y="104" width="286" height="94" rx="12" fill="white"/>
 <text x="1057" y="144" text-anchor="middle" font-size="23" font-weight="700" fill="#132b49">查看解析</text>

@@ -7,11 +7,10 @@ let wrongBook = loadWrongBook();
 let settings = loadSettings();
 let state = null;
 let bankPage = 1;
-const byId = new Map(BANK.map(q=>[q.id,q]));
 const names = {practice:'刷题模式',learn:'背题模式',exam:'模拟考试'};
 const plan = [['单选',30],['多选',5],['判断',30]];
 let homeMode='practice';
-const favorites=new Set([].concat(readStore('jgb_fav_v1',[])).filter(id=>byId.has(id)));
+const favorites=savedIds(readStore('jgb_fav_v1',[]));
 const drafts = new Map();
 function storageIssue(){
   $('storageError').textContent='浏览器无法保存数据。当前页面仍可使用，关闭或刷新后可能丢失进度。';
@@ -25,14 +24,34 @@ function writeStore(k,v){
   try{if(v===null) localStorage.removeItem(k); else localStorage.setItem(k,JSON.stringify(v))}
   catch{storageIssue()}
 }
-function draft(mode){
-  if(!drafts.has(mode)){
-    let d=readStore('jgb_draft_v2_'+mode);
-    if(!d||d.mode!==mode||!Array.isArray(d.ids)||!d.ids.length||!d.ids.every(id=>byId.has(id))||
-      !Number.isInteger(d.idx)||d.idx<0||d.idx>=d.ids.length||!Array.isArray(d.picks)||!Array.isArray(d.done)||
-      (mode==='exam' && d.ids.length!==65)) d=null;
-    drafts.set(mode,d);
+function restoreDraft(d, mode) {
+  if (!d || d.mode !== mode || !Array.isArray(d.ids) || !d.ids.length ||
+      !Number.isInteger(d.idx) || d.idx < 0 || d.idx >= d.ids.length ||
+      !Array.isArray(d.picks) || !Array.isArray(d.done) ||
+      d.picks.length !== d.ids.length || d.done.length !== d.ids.length ||
+      !d.picks.every(Array.isArray)) return null;
+  const rows = new Map();
+  for (let i = 0; i < d.ids.length; i++) {
+    const id = currentId(d.ids[i]), q = byId.get(id);
+    if (!q) return null;
+    let picks = d.picks[i], done = d.done[i];
+    // 旧版 S341 的勾选结果没有空位顺序，仅重置这一题。
+    if (q.type === '特殊' && picks.length !== q.blanks.length && mode !== 'learn') {
+      picks = [];
+      done = false;
+    }
+    const old = rows.get(id);
+    if (!old || (!old.done && (done || i === d.idx || !old.picks.length))) {
+      rows.set(id, {picks, done});
+    }
   }
+  if (mode === 'exam' && rows.size !== 65) return null;
+  const ids = [...rows.keys()];
+  return {...d, ids, idx:ids.indexOf(currentId(d.ids[d.idx])),
+    picks:[...rows.values()].map(r=>r.picks), done:[...rows.values()].map(r=>r.done)};
+}
+function draft(mode){
+  if (!drafts.has(mode)) drafts.set(mode, restoreDraft(readStore('jgb_draft_v2_'+mode),mode));
   return drafts.get(mode);
 }
 function saveDraft(clear=false){
@@ -70,7 +89,7 @@ function updateHome(){
   $('examPlan').classList.toggle('hidden',!exam);
   document.querySelector('.wrong-panel').classList.toggle('hidden',exam);
   $('settingTitle').textContent=exam?'模拟试卷':learn?'背题设置':'刷题设置';
-  $('modeHint').textContent=exam?'交卷前不显示答案和解析。':learn?'直接显示正确选项和解析，不计对错。':'单选和判断即时判题，多选需确认提交。';
+  $('modeHint').textContent=exam?'交卷前不显示答案和解析。':learn?'直接显示正确选项和解析，不计对错。':'单选和判断即时判题，多选和特殊题需确认提交。';
   const config=getConfig();
   const n=exam?65:buildQuestionList({...config,order:'seq'}).length;
   $('matchCount').textContent=exam?'共 65 题':'本组 '+n+' 题';
@@ -119,7 +138,7 @@ function shuffle(arr) {
   return a;
 }
 function loadWrongBook() {
-  try { return new Set(JSON.parse(localStorage.getItem(WRONG_KEY) || '[]')); }
+  try { return savedIds(JSON.parse(localStorage.getItem(WRONG_KEY) || '[]')); }
   catch (e) { return new Set(); }
 }
 function loadSettings() {
@@ -140,7 +159,7 @@ function countType(t) {
 
 function init() {
   const keyCount = BANK.filter((q) => q.key).length;
-  $('bankMeta').textContent = `共 ${BANK.length} 题 · 重点 ${keyCount} · 判断 ${countType('判断')} / 单选 ${countType('单选')} / 多选 ${countType('多选')}`;
+  $('bankMeta').textContent = `共 ${BANK.length} 题 · 重点 ${keyCount} · 判断 ${countType('判断')} / 单选 ${countType('单选')} / 多选 ${countType('多选')} / 特殊 ${countType('特殊')}`;
   updateScopeLabels();
   buildTypeOptions();
   if (settings.scope === 'key') $('scopeSelect').value = 'key';
@@ -176,7 +195,7 @@ function fillTypeOptions(sel) {
   const all = el('option', null, `全部题型（${BANK.length}）`);
   all.value = 'all';
   sel.appendChild(all);
-  ['判断', '单选', '多选'].forEach((t) => {
+  ['判断', '单选', '多选', '特殊'].forEach((t) => {
     const n = countType(t);
     if (!n) return;
     const o = el('option', null, `${t}（${n}）`);
@@ -311,7 +330,7 @@ function bindEvents(){
   };
   $('homeBtn').onclick=goHome;
   document.addEventListener('keydown',e=>{
-    if(e.key!=='Enter'||!state||$('quizView').classList.contains('hidden')||e.target.closest('button'))return;
+    if(e.key!=='Enter'||!state||$('quizView').classList.contains('hidden')||e.target.closest('button,select'))return;
     e.preventDefault();if(e.repeat)return;
     if(state.mode==='practice'&&!state.done[state.idx])submitAnswer();
     else nextQuestion();
@@ -347,7 +366,7 @@ function bankFiltered() {
     if (chapter !== 'all' && q.chapter !== chapter) return false;
     if (!inScope(q, scope)) return false;
     if (kw) {
-      const hay = (q.stem + ' ' + q.options.map((o) => o.key + ' ' + o.text).join(' ')).toLowerCase();
+      const hay = ([q.id, ...(q.aliases || [])].join(' ') + ' ' + q.stem + ' ' + q.options.map((o) => o.key + ' ' + o.text).join(' ')).toLowerCase();
       if (!hay.includes(kw)) return false;
     }
     return true;
@@ -373,10 +392,10 @@ function startBankQuiz(mode) {
 function renderBankItem(q) {
   const item = el('div', 'bank-item');
   const meta = el('div', 'q-meta');
-  meta.appendChild(el('span', 'tag', q.type + (q.type === '单选' && q.multi ? '·多答案' : '')));
+  meta.appendChild(el('span', 'tag', q.type + '题'));
   meta.appendChild(el('span', 'tag light', q.chapter));
   if (q.key) meta.appendChild(el('span', 'tag key', '重点'));
-  meta.appendChild(el('span', 'q-number', `第 ${q.num} 题`));
+  meta.appendChild(el('span', 'q-number', q.id));
   meta.appendChild(starControl(q)); item.appendChild(meta);
   item.appendChild(el('h3', 'stem', q.stem));
   const opts = el('div', 'bank-options');
@@ -482,7 +501,6 @@ function updateHeader(){
   }else if(mode==='learn')$('scoreText').textContent='已看 '+count+' 题';
   else $('scoreText').textContent=count?'答对 '+done.filter((v,i)=>v&&checkAnswer(questions[i],picks[i])).length+' / '+count:'未作答';
 }
-function isMultiAnswer(q){return q.type==='多选'||answerKeys(q).size>1}
 function jump(i){
   if(!state||i<0||i>=state.questions.length)return;
   state.idx=i;renderQuestion();window.scrollTo(0,0);
@@ -511,22 +529,28 @@ function fillResultBox(q, selected, correct) {
 
 function renderQuestion(){
   const {idx,mode,questions,picks,done}=state,q=questions[idx];
-  const exam=mode==='exam',learn=mode==='learn',multi=isMultiAnswer(q);
+  const exam=mode==='exam',learn=mode==='learn',multi=q.type==='多选',special=q.type==='特殊';
   if(learn)done[idx]=true;
   const locked=done[idx],last=idx===questions.length-1;
   $('quizLayout').classList.toggle('testing',exam);
   $('sheet').classList.toggle('hidden',!exam);
-  $('qType').textContent=q.type+'题'+(q.type==='单选'&&multi?' · 多答案':'');
+  $('qType').textContent=special?'特殊题 · 顺序填空':q.type+'题';
   $('qChapter').textContent=q.chapter;
   $('qKey').style.display=q.key?'':'none';
-  $('qNumber').textContent=exam?'第 '+(idx+1)+' 题':'原题 '+q.num;
+  $('qNumber').textContent=exam?'第 '+(idx+1)+' 题':'原题 '+q.id;
   $('qStem').textContent=q.stem;
   updateStar($('starBtn'),q);
   $('starBtn').onclick=()=>toggleStar(q,$('starBtn'));
   $('multiHint').classList.toggle('hidden',!multi||locked||exam);
   const wrap=$('options'),box=$('resultBox');
   wrap.replaceChildren();box.replaceChildren();box.className='result hidden';
-  q.options.forEach(opt=>{
+  if(special){
+    renderBlanks(q,learn?[...q.answer]:picks[idx],locked,values=>{
+      picks[idx]=values;
+      $('submitBtn').disabled=!canSubmit(q,values);
+      saveDraft();
+    });
+  }else q.options.forEach(opt=>{
     const label=el('label','option'),inp=el('input');
     inp.type=multi?'checkbox':'radio';
     inp.name='answer';inp.value=opt.key;
@@ -553,8 +577,8 @@ function renderQuestion(){
     }else fillResultBox(q,picks[idx],checkAnswer(q,picks[idx]));
   }
   $('prevBtn').disabled=idx===0;
-  $('submitBtn').classList.toggle('hidden',exam||locked||!multi);
-  $('submitBtn').disabled=!picks[idx].length;
+  $('submitBtn').classList.toggle('hidden',exam||locked||(!multi&&!special));
+  $('submitBtn').disabled=!canSubmit(q,picks[idx]);
   $('nextBtn').classList.toggle('hidden',!exam&&!locked);
   $('nextBtn').textContent=last?(exam?'交卷':learn?'完成背题':'查看结果'):'下一题 →';
   updateHeader();saveDraft();
@@ -562,35 +586,13 @@ function renderQuestion(){
 function findSelected() {
   return [...$('options').querySelectorAll('input:checked')].map((i) => i.value);
 }
-function answerKeys(q) {
-  return new Set(String(q.answer).split(''));
-}
-function isAnswerOption(q, key) {
-  if (q.type === '判断') return key === q.answer;
-  return answerKeys(q).has(key);
-}
-function checkAnswer(q, selected) {
-  if (q.type === '判断') return selected.length === 1 && selected[0] === q.answer;
-  const ans = answerKeys(q);
-  const sel = new Set(selected);
-  return ans.size === sel.size && [...ans].every((k) => sel.has(k));
-}
-function displayCorrect(q) {
-  if (q.type === '判断') return q.answer === '√' ? '√（正确）' : '×（错误）';
-  return [...answerKeys(q)].join('、');
-}
-function displaySelection(q, selected) {
-  if (!selected || !selected.length) return '未选';
-  if (q.type === '判断') return selected[0] === '√' ? '√（正确）' : '×（错误）';
-  return selected.join('、');
-}
 
 function mark(q,correct){
   if(correct)wrongBook.delete(q.id);else wrongBook.add(q.id);
 }
 function submitAnswer(){
   const {mode,idx,questions,picks,done}=state;
-  if(mode!=='practice'||done[idx]||!picks[idx].length)return;
+  if(mode!=='practice'||done[idx]||!canSubmit(questions[idx],picks[idx]))return;
   done[idx]=true;mark(questions[idx],checkAnswer(questions[idx],picks[idx]));
   saveWrongBook();updateWrongUi();renderQuestion();
 }
