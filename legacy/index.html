@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>金工实习B · 随机刷题</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <div class="app">
+      <header class="topbar">
+        <div class="brand">
+          <div class="logo">工</div>
+          <div>
+            <h1>金工实习B · 随机刷题</h1>
+            <p id="bankMeta"></p>
+          </div>
+        </div>
+        <div class="top-actions">
+          <button id="bankBtn" class="ghost" type="button">看题库</button>
+          <button id="wrongbookBtn" class="ghost" type="button">错题本<span class="badge" id="wrongCount">0</span>
+          </button>
+        </div>
+      </header>
+      <div class="open-tip">推荐使用 Microsoft Edge 浏览器打开本页面（Chrome / Firefox 也可正常使用）</div>
+      <main>
+        <section id="homeView" class="view">
+          <div class="panel">
+            <h2>选择练习范围</h2>
+            <div class="filters">
+              <label>范围
+                <select id="scopeSelect">
+                  <option value="all">全部题目</option>
+                  <option value="key">重点题（与习题册相似）</option>
+                </select>
+              </label>
+              <label>题型
+                <select id="typeSelect"></select>
+              </label>
+              <label>章节
+                <select id="chapterSelect"></select>
+              </label>
+              <label>题量
+                <select id="countSelect">
+                  <option value="10">10 题</option>
+                  <option value="20" selected>20 题</option>
+                  <option value="50">50 题</option>
+                  <option value="100">100 题</option>
+                  <option value="all">全部符合条件题目</option>
+                </select>
+              </label>
+              <label>顺序
+                <select id="orderSelect">
+                  <option value="random" selected>随机</option>
+                  <option value="seq">顺序</option>
+                </select>
+              </label>
+            </div>
+            <button id="startBtn" class="primary big" type="button">开始刷题</button>
+            <div class="hint">闭卷模式：提交后才显示对错和解析</div>
+            <div class="wrong-panel">
+              <p id="wrongPanelText">答错的题会自动收进错题本。</p>
+              <div class="actions">
+                <button id="startWrongBtn" class="ghost small" type="button">刷错题本（<span id="wrongCount2">0</span>）</button>
+                <button id="clearWrongBtn" class="text-btn" type="button">清空</button>
+              </div>
+            </div>
+          </div>
+          <div class="panel">
+            <h2>题库章节分布</h2>
+            <div id="chapterStats" class="chips"></div>
+          </div>
+        </section>
+        <section id="quizView" class="view hidden">
+          <div class="quiz-head">
+            <button id="quitBtn" class="ghost small" type="button">← 退出</button>
+            <div class="progress-wrap">
+              <div class="progress-bar" id="progressFill"></div>
+            </div>
+            <div class="progress-meta">
+              <span id="progressText">1 / 1</span> · <span id="scoreText"></span>
+            </div>
+          </div>
+          <div class="card">
+            <div class="q-meta">
+              <span id="qType" class="tag"></span>
+              <span id="qChapter" class="tag light"></span>
+              <span id="qKey" class="tag key" style="display:none">重点</span>
+              <span id="qNumber" class="q-number"></span>
+            </div>
+            <h2 id="qStem" class="stem"></h2>
+            <div id="options" class="options"></div>
+            <div id="multiHint" class="quiz-hint hidden">多选/多答案题：选好后稍等一下，会自动给出答案和解析；也可以按 Enter 立即查看。</div>
+            <div id="resultBox" class="result hidden"></div>
+            <div class="q-actions">
+              <button id="prevBtn" class="ghost" type="button">← 上一题</button>
+              <button id="nextBtn" class="primary hidden" type="button">下一题 →</button>
+            </div>
+          </div>
+        </section>
+        <section id="bankView" class="view hidden">
+          <div class="quiz-head">
+            <button id="bankBackBtn" class="ghost small" type="button">← 返回</button>
+            <div class="progress-meta" id="bankViewMeta">共 0 题</div>
+          </div>
+          <div class="panel">
+            <h2>看题库</h2>
+            <div class="filters">
+              <label>范围
+                <select id="bankScopeSelect">
+                  <option value="all">全部题目</option>
+                  <option value="key">重点题（与习题册相似）</option>
+                  <option value="wrong">错题本</option>
+                </select>
+              </label>
+              <label>题型
+                <select id="bankTypeSelect"></select>
+              </label>
+              <label>章节
+                <select id="bankChapterSelect"></select>
+              </label>
+              <label class="span-2">搜索
+                <input id="bankSearch" type="search" placeholder="输入题干或选项关键词">
+              </label>
+            </div>
+            <div class="bank-actions">
+              <button id="bankQuizBtn" class="primary" type="button">刷当前筛选的题</button>
+            </div>
+          </div>
+          <div id="bankList"></div>
+          <div class="bank-pager">
+            <button id="bankPrevBtn" class="ghost small" type="button">← 上一页</button>
+            <span class="bank-page-jump">第 <input id="bankPageInput" type="number" min="1" step="1" inputmode="numeric" aria-label="输入页码"> / <span id="bankPageTotal">1</span> 页</span>
+            <button id="bankNextBtn" class="ghost small" type="button">下一页 →</button>
+          </div>
+        </section>
+        <section id="resultView" class="view hidden">
+          <div class="panel result-panel">
+            <h2 id="resultTitle">练习完成</h2>
+            <div id="resultScore" class="big-score">0%</div>
+            <div id="resultStats" class="result-stats"></div>
+            <div class="result-actions">
+              <button id="retryWrongBtn" class="primary hidden" type="button">只刷本次错题</button>
+              <button id="againBtn" class="ghost" type="button">再来一组</button>
+              <button id="homeBtn" class="ghost" type="button">返回设置</button>
+            </div>
+            <div id="resultWrongList" class="wrong-list"></div>
+          </div>
+        </section>
+      </main>
+    </div>
+    <script src="../data/questions.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>

@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 645" width="1240" height="645" role="img" aria-labelledby="title desc" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">
+<title id="title">章节概念图</title>
+<desc id="desc">从四个复习主题找到对应的章节与题量。</desc>
+<rect x="0" y="0" width="1240" height="645" rx="20" fill="#f4f7fc"/>
+<rect x="40" y="36" width="6" height="36" rx="3" fill="#1755bf"/>
+<text x="62" y="65" text-anchor="start" font-size="32" font-weight="700" fill="#132b49">章节概念图</text>
+<text x="1200" y="62" text-anchor="end" font-size="22" font-weight="600" fill="#48617b">金工实习 B</text>
+<rect x="395" y="101" width="450" height="65" rx="14" fill="#132b49"/>
+<text x="620" y="143" text-anchor="middle" font-size="26" font-weight="700" fill="#fff">14 个章节  ·  980 道题</text>
+<path d="M620 166v24M176 190H1064" fill="none" stroke="#a1b6cc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M176 190v26" fill="none" stroke="#a1b6cc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="40" y="216" width="272" height="84" rx="12" fill="#1755bf"/>
+<text x="176" y="251" text-anchor="middle" font-size="22" font-weight="700" fill="#fff">切削与手工加工</text>
+<text x="176" y="282" text-anchor="middle" font-size="19" font-weight="500" fill="#fff">421 题</text>
+<path d="M54 300 V344h19" fill="none" stroke="#1755bf" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="73" y="318" width="239" height="51" rx="9" fill="white"/>
+<text x="88" y="351" text-anchor="start" font-size="21" font-weight="600" fill="#132b49">车削</text>
+<text x="296" y="351" text-anchor="end" font-size="19" font-weight="600" fill="#1755bf">114 题</text>
+<path d="M54 345 V407h19" fill="none" stroke="#1755bf" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="73" y="381" width="239" height="51" rx="9" fill="white"/>
+<text x="88" y="414" text-anchor="start" font-size="21" font-weight="600" fill="#132b49">铣削</text>
+<text x="296" y="414" text-anchor="end" font-size="19" font-weight="600" fill="#1755bf">78 题</text>
+<path d="M54 408 V470h19" fill="none" stroke="#1755bf" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="73" y="444" width="239" height="51" rx="9" fill="white"/>
+<text x="88" y="477" text-anchor="start" font-size="21" font-weight="600" fill="#132b49">磨削</text>
+<text x="296" y="477" text-anchor="end" font-size="19" font-weight="600" fill="#1755bf">126 题</text>
+<path d="M54 471 V533h19" fill="none" stroke="#1755bf" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="73" y="507" width="239" height="51" rx="9" fill="white"/>
+<text x="88" y="540" text-anchor="start" font-size="21" font-weight="600" fill="#132b49">钳工</text>
+<text x="296" y="540" text-anchor="end" font-size="19" font-weight="600" fill="#1755bf">103 题</text>
+<path d="M472 190v26" fill="none" stroke="#a1b6cc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="336" y="216" width="272" height="84" rx="12" fill="#007565"/>
+<text x="472" y="251" text-anchor="middle" font-size="22" font-weight="700" fill="#fff">成形、连接与热处理</text>
+<text x="472" y="282" text-anchor="middle" font-size="19" font-weight="500" fill="#fff">189 题</text>
+<path d="M350 300 V344h19" fill="none" stroke="#007565" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="369" y="318" width="239" height="51" rx="9" fill="white"/>
+<text x="384" y="351" text-anchor="start" font-size="21" font-weight="600" fill="#132b49">铸造</text>
+<text x="592" y="351" text-anchor="end" font-size="19" font-weight="600" fill="#007565">107 题</text>
+<path d="M350 345 V407h19" fill="none" stroke="#007565" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="369" y="381" width="239" height="51" rx="9" fill="white"/>
+<text x="384" y="414" text-anchor="start" font-size="21" font-weight="600" fill="#132b49">锻造</text>
+<text x="592" y="414" text-anchor="end" font-size="19" font-weight="600" fill="#007565">27 题</text>
+<path d="M350 408 V470h19" fill="none" stroke="#007565" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="369" y="444" width="239" height="51" rx="9" fill="white"/>
+<text x="384" y="477" text-anchor="start" font-size="21" font-weight="600" fill="#132b49">焊接</text>
+<text x="592" y="477" text-anchor="end" font-size="19" font-weight="600" fill="#007565">30 题</text>
+<path d="M350 471 V533h19" fill="none" stroke="#007565" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="369" y="507" width="239" height="51" rx="9" fill="white"/>
+<text x="384" y="540" text-anchor="start" font-size="21" font-weight="600" fill="#132b49">热处理</text>
+<text x="592" y="540" text-anchor="end" font-size="19" font-weight="600" fill="#007565">25 题</text>
+<path d="M768 190v26" fill="none" stroke="#a1b6cc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="632" y="216" width="272" height="84" rx="12" fill="#985000"/>
+<text x="768" y="251" text-anchor="middle" font-size="22" font-weight="700" fill="#fff">数控与特种加工</text>
+<text x="768" y="282" text-anchor="middle" font-size="19" font-weight="500" fill="#fff">212 题</text>
+<path d="M646 300 V344h19" fill="none" stroke="#985000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="665" y="318" width="239" height="51" rx="9" fill="white"/>
+<text x="680" y="351" text-anchor="start" font-size="21" font-weight="600" fill="#132b49">数控</text>
+<text x="888" y="351" text-anchor="end" font-size="19" font-weight="600" fill="#985000">196 题</text>
+<path d="M646 345 V407h19" fill="none" stroke="#985000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="665" y="381" width="239" height="51" rx="9" fill="white"/>
+<text x="680" y="414" text-anchor="start" font-size="21" font-weight="600" fill="#132b49">特种加工</text>
+<text x="888" y="414" text-anchor="end" font-size="19" font-weight="600" fill="#985000">16 题</text>
+<path d="M1064 190v26" fill="none" stroke="#a1b6cc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="928" y="216" width="272" height="84" rx="12" fill="#6c43a6"/>
+<text x="1064" y="251" text-anchor="middle" font-size="22" font-weight="700" fill="#fff">测量与综合知识</text>
+<text x="1064" y="282" text-anchor="middle" font-size="19" font-weight="500" fill="#fff">158 题</text>
+<path d="M942 300 V344h19" fill="none" stroke="#6c43a6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="961" y="318" width="239" height="51" rx="9" fill="white"/>
+<text x="976" y="351" text-anchor="start" font-size="21" font-weight="600" fill="#132b49">测量</text>
+<text x="1184" y="351" text-anchor="end" font-size="19" font-weight="600" fill="#6c43a6">15 题</text>
+<path d="M942 345 V407h19" fill="none" stroke="#6c43a6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="961" y="381" width="239" height="51" rx="9" fill="white"/>
+<text x="976" y="414" text-anchor="start" font-size="21" font-weight="600" fill="#132b49">安全</text>
+<text x="1184" y="414" text-anchor="end" font-size="19" font-weight="600" fill="#6c43a6">16 题</text>
+<path d="M942 408 V470h19" fill="none" stroke="#6c43a6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="961" y="444" width="239" height="51" rx="9" fill="white"/>
+<text x="976" y="477" text-anchor="start" font-size="21" font-weight="600" fill="#132b49">通用</text>
+<text x="1184" y="477" text-anchor="end" font-size="19" font-weight="600" fill="#6c43a6">66 题</text>
+<path d="M942 471 V533h19" fill="none" stroke="#6c43a6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="961" y="507" width="239" height="51" rx="9" fill="white"/>
+<text x="976" y="540" text-anchor="start" font-size="21" font-weight="600" fill="#132b49">综合</text>
+<text x="1184" y="540" text-anchor="end" font-size="19" font-weight="600" fill="#6c43a6">61 题</text>
+<text x="40" y="609" text-anchor="start" font-size="20" font-weight="500" fill="#48617b">按复习主题归类。每章题量来自原题库，模拟卷按题型抽题。</text>
+</svg>

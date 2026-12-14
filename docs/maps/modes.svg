@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 560" width="1240" height="560" role="img" aria-labelledby="title desc" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">
+<title id="title">从选题到复习</title>
+<desc id="desc">刷题模式：设置范围 → 提交答案 → 查看解析。背题模式：选择题目 → 对照答案 → 阅读解析。模拟考试：随机抽取 65 题 → 答题卡导航 → 交卷复盘</desc>
+<rect x="0" y="0" width="1240" height="560" rx="20" fill="#f4f7fc"/>
+<rect x="40" y="36" width="6" height="36" rx="3" fill="#1755bf"/>
+<text x="62" y="65" text-anchor="start" font-size="32" font-weight="700" fill="#132b49">从选题到复习</text>
+<text x="1200" y="62" text-anchor="end" font-size="22" font-weight="600" fill="#48617b">金工实习 B</text>
+<rect x="40" y="104" width="180" height="94" rx="12" fill="#1755bf"/>
+<text x="130" y="160" text-anchor="middle" font-size="25" font-weight="700" fill="#fff">刷题模式</text>
+<path d="M229 151h25m-8 -7 8 7-8 7" fill="none" stroke="#1755bf" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="264" y="104" width="286" height="94" rx="12" fill="white"/>
+<text x="407" y="144" text-anchor="middle" font-size="23" font-weight="700" fill="#132b49">设置范围</text>
+<text x="407" y="176" text-anchor="middle" font-size="18" font-weight="500" fill="#48617b">题型、章节、题量与顺序</text>
+<path d="M554 151h25m-8 -7 8 7-8 7" fill="none" stroke="#1755bf" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="589" y="104" width="286" height="94" rx="12" fill="white"/>
+<text x="732" y="144" text-anchor="middle" font-size="23" font-weight="700" fill="#132b49">提交答案</text>
+<text x="732" y="176" text-anchor="middle" font-size="18" font-weight="500" fill="#48617b">多选题需手动确认</text>
+<path d="M879 151h25m-8 -7 8 7-8 7" fill="none" stroke="#1755bf" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="914" y="104" width="286" height="94" rx="12" fill="white"/>
+<text x="1057" y="144" text-anchor="middle" font-size="23" font-weight="700" fill="#132b49">查看解析</text>
+<text x="1057" y="176" text-anchor="middle" font-size="18" font-weight="500" fill="#48617b">答错收录，答对移出</text>
+<rect x="40" y="222" width="180" height="94" rx="12" fill="#007565"/>
+<text x="130" y="278" text-anchor="middle" font-size="25" font-weight="700" fill="#fff">背题模式</text>
+<path d="M229 269h25m-8 -7 8 7-8 7" fill="none" stroke="#007565" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="264" y="222" width="286" height="94" rx="12" fill="white"/>
+<text x="407" y="262" text-anchor="middle" font-size="23" font-weight="700" fill="#132b49">选择题目</text>
+<text x="407" y="294" text-anchor="middle" font-size="18" font-weight="500" fill="#48617b">可从收藏夹开始</text>
+<path d="M554 269h25m-8 -7 8 7-8 7" fill="none" stroke="#007565" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="589" y="222" width="286" height="94" rx="12" fill="white"/>
+<text x="732" y="262" text-anchor="middle" font-size="23" font-weight="700" fill="#132b49">对照答案</text>
+<text x="732" y="294" text-anchor="middle" font-size="18" font-weight="500" fill="#48617b">正确选项直接高亮</text>
+<path d="M879 269h25m-8 -7 8 7-8 7" fill="none" stroke="#007565" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="914" y="222" width="286" height="94" rx="12" fill="white"/>
+<text x="1057" y="262" text-anchor="middle" font-size="23" font-weight="700" fill="#132b49">阅读解析</text>
+<text x="1057" y="294" text-anchor="middle" font-size="18" font-weight="500" fill="#48617b">不判分，不改变错题本</text>
+<rect x="40" y="340" width="180" height="94" rx="12" fill="#985000"/>
+<text x="130" y="396" text-anchor="middle" font-size="25" font-weight="700" fill="#fff">模拟考试</text>
+<path d="M229 387h25m-8 -7 8 7-8 7" fill="none" stroke="#985000" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="264" y="340" width="286" height="94" rx="12" fill="white"/>
+<text x="407" y="380" text-anchor="middle" font-size="23" font-weight="700" fill="#132b49">随机抽取 65 题</text>
+<text x="407" y="412" text-anchor="middle" font-size="18" font-weight="500" fill="#48617b">单选 30 · 多选 5 · 判断 30</text>
+<path d="M554 387h25m-8 -7 8 7-8 7" fill="none" stroke="#985000" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="589" y="340" width="286" height="94" rx="12" fill="white"/>
+<text x="732" y="380" text-anchor="middle" font-size="23" font-weight="700" fill="#132b49">答题卡导航</text>
+<text x="732" y="412" text-anchor="middle" font-size="18" font-weight="500" fill="#48617b">不限时，交卷前可改答</text>
+<path d="M879 387h25m-8 -7 8 7-8 7" fill="none" stroke="#985000" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="914" y="340" width="286" height="94" rx="12" fill="white"/>
+<text x="1057" y="380" text-anchor="middle" font-size="23" font-weight="700" fill="#132b49">交卷复盘</text>
+<text x="1057" y="412" text-anchor="middle" font-size="18" font-weight="500" fill="#48617b">答对题数与正确率</text>
+<rect x="40" y="468" width="1160" height="60" rx="12" fill="#e2ebf9"/>
+<text x="620" y="506" text-anchor="middle" font-size="21" font-weight="600" fill="#132b49">三种模式各保存一组进度。收藏夹和错题本用于集中复习。</text>
+</svg>

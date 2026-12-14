@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>金工实习 B · 刷题与模考</title>
+    <link rel="stylesheet" href="src/style.css">
+  </head>
+  <body>
+    <div class="app">
+      <header class="topbar">
+        <div class="brand">
+          <div class="logo">工</div>
+          <div>
+            <h1>金工实习 B</h1>
+            <p id="bankMeta"></p>
+          </div>
+        </div>
+        <nav class="top-actions" id="tools">
+          <button id="bankBtn" class="ghost">
+            <svg class="icon bank" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 4v16M7 4v16M11 4v16m4-15 5 14"/>
+            </svg>看题库</button>
+          <button id="favoriteBtn" class="ghost">
+            <svg class="icon star" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2 15 8.4 22 9.4 17 14.3 18.2 21 12 17.8 5.8 21 7 14.3 2 9.4 9 8.4Z"/>
+            </svg>收藏夹<span id="favCount">0</span>
+          </button>
+          <button id="wrongbookBtn" class="ghost">
+            <svg class="icon wrong" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="5" y="3" width="15" height="18" rx="2"/>
+              <path d="M3 7h4M3 12h4M3 17h4m4-7 4 4m0-4-4 4"/>
+            </svg>错题本<span id="wrongCount">0</span>
+          </button>
+        </nav>
+        <span class="tag hidden" id="activeLabel"></span>
+      </header>
+      <div id="storageError" role="alert" class="hidden"></div>
+      <main>
+        <section id="homeView" class="view">
+          <div class="modes" role="group" aria-label="学习模式">
+            <button class="mode" data-mode="practice" aria-pressed="true">
+              <span class="mark">
+                <svg class="icon practice" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M14 5H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-9M18 2l4 4-11 11-5 1 1-5Z M15 5l4 4"/>
+                </svg>
+              </span>
+              <span>
+                <b>刷题模式</b>
+                <small>逐题作答，即时解析</small>
+              </span>
+              <i>
+                <svg class="icon check" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="m5 12 5 5 9-10"/>
+                </svg>
+              </i>
+            </button>
+            <button class="mode" data-mode="learn" aria-pressed="false">
+              <span class="mark">
+                <svg class="icon learn" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 6C9 4 5 4 2 4v15c4 0 7 0 10 2 3-2 6-2 10-2V4c-4 0-7 0-10 2v15M6 9l2 .4M6 13l2 .4M16 9.4l2-.4M16 13.4l2-.4"/>
+                </svg>
+              </span>
+              <span>
+                <b>背题模式</b>
+                <small>对照答案，理解记忆</small>
+              </span>
+              <i>
+                <svg class="icon check" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="m5 12 5 5 9-10"/>
+                </svg>
+              </i>
+            </button>
+            <button class="mode" data-mode="exam" aria-pressed="false">
+              <span class="mark">
+                <svg class="icon exam" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="5" y="4" width="14" height="18" rx="2"/>
+                  <rect x="9" y="2" width="6" height="4" rx="1" fill="var(--paper)"/>
+                  <path d="m8 13 3 3 5-6"/>
+                </svg>
+              </span>
+              <span>
+                <b>模拟考试</b>
+                <small>随机组卷，交卷判题</small>
+              </span>
+              <i>
+                <svg class="icon check" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="m5 12 5 5 9-10"/>
+                </svg>
+              </i>
+            </button>
+          </div>
+          <div id="resumeBox" class="panel hidden">
+            <div>
+              <b id="resumeTitle"></b>
+              <small id="resumeMeta"></small>
+            </div>
+            <button id="resumeBtn" class="primary">继续</button>
+          </div>
+          <div class="layout">
+            <div class="panel settingsPanel">
+              <h2>
+              <svg class="icon settings" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 7h4m4 0h10M3 17h10m4 0h4"/>
+                <circle cx="9" cy="7" r="2.5"/>
+                <circle cx="15" cy="17" r="2.5"/>
+              </svg>
+              <span id="settingTitle">练习设置</span>
+              <small id="matchCount"></small>
+            </h2>
+              <div id="studyFilters" class="filters">
+                <label>范围
+                  <select id="scopeSelect">
+                    <option value="all">全部题目</option>
+                    <option value="fav">我的收藏</option>
+                    <option value="wrong">错题本</option>
+                    <option value="key">重点题（与习题册相似）</option>
+                  </select>
+                </label>
+                <label>题型
+                  <select id="typeSelect"></select>
+                </label>
+                <label>章节
+                  <select id="chapterSelect"></select>
+                </label>
+                <label>题量
+                  <select id="countSelect">
+                    <option value="10">10 题</option>
+                    <option value="20" selected>20 题</option>
+                    <option value="50">50 题</option>
+                    <option value="100">100 题</option>
+                    <option value="all">全部符合条件题目</option>
+                  </select>
+                </label>
+                <label>顺序
+                  <select id="orderSelect">
+                    <option value="random" selected>随机</option>
+                    <option value="seq">顺序</option>
+                  </select>
+                </label>
+              </div>
+              <div id="examPlan" class="hidden">
+                <div class="plan">
+                  <div>单选题<br>
+                    <b>30</b> 题</div>
+                  <div>多选题<br>
+                    <b>5</b> 题</div>
+                  <div>判断题<br>
+                    <b>30</b> 题</div>
+                </div>
+                <p>从全题库随机抽取 65 题，不限时。可跳题、回看和改答案，交卷后统一判题。</p>
+              </div>
+              <button id="startBtn" class="primary big">开始刷题</button>
+              <div class="hint" id="modeHint"></div>
+              <div class="wrong-panel">
+                <p id="wrongPanelText">答错的题会自动收进错题本。</p>
+                <div class="actions">
+                  <button id="startWrongBtn" class="ghost small" type="button">刷错题本（<span id="wrongCount2">0</span>）</button>
+                  <button id="clearWrongBtn" class="text-btn" type="button">清空</button>
+                </div>
+              </div>
+            </div>
+            <aside class="panel chapters" id="chapterPanel">
+              <h2>
+              <svg class="icon grid" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="7" height="7" rx="1"/>
+                <rect x="14" y="3" width="7" height="7" rx="1"/>
+                <rect x="3" y="14" width="7" height="7" rx="1"/>
+                <rect x="14" y="14" width="7" height="7" rx="1"/>
+              </svg>题库章节<small>点击选择章节</small>
+            </h2>
+              <div id="chapterStats" class="chips"></div>
+            </aside>
+            <aside id="examRules" class="panel hidden">
+              <h2>
+              <svg class="icon exam" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="5" y="4" width="14" height="18" rx="2"/>
+                <rect x="9" y="2" width="6" height="4" rx="1" fill="var(--paper)"/>
+                <path d="m8 13 3 3 5-6"/>
+              </svg>答题规则</h2>
+              <h3>单选题与判断题</h3>
+              <p>每题选择一个答案。重新选择即可修改。</p>
+              <h3>多选题</h3>
+              <p>选全且无错选才算答对。再次点击可取消选项。</p>
+              <h3>交卷后</h3>
+              <p>正确率按答对题数除以 65 计算。未答题不计对，可在结果中查看解析。</p>
+            </aside>
+          </div>
+          <footer>进度、收藏和错题保存在当前浏览器中，请用同一浏览器打开同一份文件。</footer>
+        </section>
+        <section id="quizView" class="view hidden">
+          <div class="quiz-head">
+            <button id="quitBtn" class="ghost small" type="button">保存退出</button>
+            <div class="progress-wrap">
+              <div class="progress-bar" id="progressFill"></div>
+            </div>
+            <div class="progress-meta">
+              <span id="progressText">1 / 1</span> · <span id="scoreText"></span>
+            </div>
+          </div>
+          <div id="quizLayout">
+            <div class="card">
+              <div class="q-meta">
+                <span id="qType" class="tag"></span>
+                <span id="qChapter" class="tag light"></span>
+                <span id="qKey" class="tag key" style="display:none">重点</span>
+                <span id="qNumber" class="q-number"></span>
+                <button id="starBtn" class="starBtn">
+                  <svg class="icon star" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 2 15 8.4 22 9.4 17 14.3 18.2 21 12 17.8 5.8 21 7 14.3 2 9.4 9 8.4Z"/>
+                  </svg>
+                  <span>收藏</span>
+                </button>
+              </div>
+              <h2 id="qStem" class="stem"></h2>
+              <div id="options" class="options"></div>
+              <div id="multiHint" class="quiz-hint hidden">多选题可选多个选项，选好后点击「提交答案」或按 Enter。</div>
+              <div id="resultBox" class="result hidden"></div>
+              <div class="q-actions">
+                <button id="prevBtn" class="ghost" type="button">← 上一题</button>
+                <button id="submitBtn" class="primary hidden">提交答案</button>
+                <button id="nextBtn" class="primary hidden" type="button">下一题 →</button>
+              </div>
+            </div>
+            <aside class="panel hidden" id="sheet">
+              <h2>答题卡<small id="leftCount"></small>
+            </h2>
+              <div id="numbers"></div>
+              <div class="keyline">
+                <i></i>已答<i></i>未答<i></i>当前</div>
+              <button id="handIn" class="primary big">交卷</button>
+            </aside>
+          </div>
+        </section>
+        <section id="bankView" class="view hidden">
+          <div class="quiz-head">
+            <button id="bankBackBtn" class="ghost small" type="button">← 返回</button>
+            <div class="progress-meta" id="bankViewMeta">共 0 题</div>
+          </div>
+          <div class="panel">
+            <h2 id="bankTitle">看题库</h2>
+            <div class="filters">
+              <label>范围
+                <select id="bankScopeSelect">
+                  <option value="all">全部题目</option>
+                  <option value="key">重点题（与习题册相似）</option>
+                  <option value="wrong">错题本</option>
+                  <option value="fav">我的收藏</option>
+                </select>
+              </label>
+              <label>题型
+                <select id="bankTypeSelect"></select>
+              </label>
+              <label>章节
+                <select id="bankChapterSelect"></select>
+              </label>
+              <label class="span-2">搜索
+                <input id="bankSearch" type="search" placeholder="输入题干或选项关键词">
+              </label>
+            </div>
+            <div class="bank-actions">
+              <button id="bankLearnBtn" class="ghost">背当前筛选的题</button>
+              <button id="bankQuizBtn" class="primary" type="button">刷当前筛选的题</button>
+            </div>
+          </div>
+          <div id="bankList"></div>
+          <div class="bank-pager">
+            <button id="bankPrevBtn" class="ghost small" type="button">← 上一页</button>
+            <span class="bank-page-jump">第 <input id="bankPageInput" type="number" min="1" step="1" inputmode="numeric" aria-label="输入页码"> / <span id="bankPageTotal">1</span> 页</span>
+            <button id="bankNextBtn" class="ghost small" type="button">下一页 →</button>
+          </div>
+        </section>
+        <section id="resultView" class="view hidden">
+          <div class="panel result-panel">
+            <h2 id="resultTitle">练习完成</h2>
+            <div id="resultScore" class="big-score">0%</div>
+            <div id="resultStats" class="result-stats"></div>
+            <div class="result-actions">
+              <button id="retryWrongBtn" class="primary hidden" type="button">只刷本次错题</button>
+              <button id="againBtn" class="ghost" type="button">再来一组</button>
+              <button id="homeBtn" class="ghost" type="button">返回设置</button>
+            </div>
+            <div id="resultWrongList" class="wrong-list"></div>
+          </div>
+        </section>
+      </main>
+    </div>
+    <script src="data/questions.js"></script>
+    <script src="src/app.js"></script>
+  </body>
+</html>

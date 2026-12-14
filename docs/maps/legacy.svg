@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 560" width="1240" height="560" role="img" aria-labelledby="title desc" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">
+<title id="title">原版练习流程</title>
+<desc id="desc">随机刷题：选择范围 → 逐题作答 → 查看结果。查看题库：筛选章节 → 搜索关键词 → 练习筛选结果。错题复习：答错后收录 → 重新练习 → 答对后移出</desc>
+<rect x="0" y="0" width="1240" height="560" rx="20" fill="#f4f7fc"/>
+<rect x="40" y="36" width="6" height="36" rx="3" fill="#1755bf"/>
+<text x="62" y="65" text-anchor="start" font-size="32" font-weight="700" fill="#132b49">原版练习流程</text>
+<text x="1200" y="62" text-anchor="end" font-size="22" font-weight="600" fill="#48617b">金工实习 B</text>
+<rect x="40" y="104" width="180" height="94" rx="12" fill="#1755bf"/>
+<text x="130" y="160" text-anchor="middle" font-size="25" font-weight="700" fill="#fff">随机刷题</text>
+<path d="M229 151h25m-8 -7 8 7-8 7" fill="none" stroke="#1755bf" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="264" y="104" width="286" height="94" rx="12" fill="white"/>
+<text x="407" y="144" text-anchor="middle" font-size="23" font-weight="700" fill="#132b49">选择范围</text>
+<text x="407" y="176" text-anchor="middle" font-size="18" font-weight="500" fill="#48617b">全题库或重点题</text>
+<path d="M554 151h25m-8 -7 8 7-8 7" fill="none" stroke="#1755bf" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="589" y="104" width="286" height="94" rx="12" fill="white"/>
+<text x="732" y="144" text-anchor="middle" font-size="23" font-weight="700" fill="#132b49">逐题作答</text>
+<text x="732" y="176" text-anchor="middle" font-size="18" font-weight="500" fill="#48617b">单选和判断即时判题</text>
+<path d="M879 151h25m-8 -7 8 7-8 7" fill="none" stroke="#1755bf" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="914" y="104" width="286" height="94" rx="12" fill="white"/>
+<text x="1057" y="144" text-anchor="middle" font-size="23" font-weight="700" fill="#132b49">查看结果</text>
+<text x="1057" y="176" text-anchor="middle" font-size="18" font-weight="500" fill="#48617b">核对答案与解析</text>
+<rect x="40" y="222" width="180" height="94" rx="12" fill="#007565"/>
+<text x="130" y="278" text-anchor="middle" font-size="25" font-weight="700" fill="#fff">查看题库</text>
+<path d="M229 269h25m-8 -7 8 7-8 7" fill="none" stroke="#007565" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="264" y="222" width="286" height="94" rx="12" fill="white"/>
+<text x="407" y="262" text-anchor="middle" font-size="23" font-weight="700" fill="#132b49">筛选章节</text>
+<text x="407" y="294" text-anchor="middle" font-size="18" font-weight="500" fill="#48617b">按题型和章节缩小范围</text>
+<path d="M554 269h25m-8 -7 8 7-8 7" fill="none" stroke="#007565" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="589" y="222" width="286" height="94" rx="12" fill="white"/>
+<text x="732" y="262" text-anchor="middle" font-size="23" font-weight="700" fill="#132b49">搜索关键词</text>
+<text x="732" y="294" text-anchor="middle" font-size="18" font-weight="500" fill="#48617b">匹配题干和选项</text>
+<path d="M879 269h25m-8 -7 8 7-8 7" fill="none" stroke="#007565" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="914" y="222" width="286" height="94" rx="12" fill="white"/>
+<text x="1057" y="262" text-anchor="middle" font-size="23" font-weight="700" fill="#132b49">练习筛选结果</text>
+<text x="1057" y="294" text-anchor="middle" font-size="18" font-weight="500" fill="#48617b">由浏览进入作答</text>
+<rect x="40" y="340" width="180" height="94" rx="12" fill="#985000"/>
+<text x="130" y="396" text-anchor="middle" font-size="25" font-weight="700" fill="#fff">错题复习</text>
+<path d="M229 387h25m-8 -7 8 7-8 7" fill="none" stroke="#985000" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="264" y="340" width="286" height="94" rx="12" fill="white"/>
+<text x="407" y="380" text-anchor="middle" font-size="23" font-weight="700" fill="#132b49">答错后收录</text>
+<text x="407" y="412" text-anchor="middle" font-size="18" font-weight="500" fill="#48617b">本机浏览器保存</text>
+<path d="M554 387h25m-8 -7 8 7-8 7" fill="none" stroke="#985000" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="589" y="340" width="286" height="94" rx="12" fill="white"/>
+<text x="732" y="380" text-anchor="middle" font-size="23" font-weight="700" fill="#132b49">重新练习</text>
+<text x="732" y="412" text-anchor="middle" font-size="18" font-weight="500" fill="#48617b">本次错题或整个错题本</text>
+<path d="M879 387h25m-8 -7 8 7-8 7" fill="none" stroke="#985000" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="914" y="340" width="286" height="94" rx="12" fill="white"/>
+<text x="1057" y="380" text-anchor="middle" font-size="23" font-weight="700" fill="#132b49">答对后移出</text>
+<text x="1057" y="412" text-anchor="middle" font-size="18" font-weight="500" fill="#48617b">保留仍需练习的题目</text>
+<rect x="40" y="468" width="1160" height="60" rx="12" fill="#e2ebf9"/>
+<text x="620" y="506" text-anchor="middle" font-size="21" font-weight="600" fill="#132b49">原版多选停顿 0.9 秒后自动提交，也可按 Enter 立即提交。</text>
+</svg>
