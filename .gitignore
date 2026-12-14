@@ -1,0 +1,11 @@
+# 可由源码重建的独立 HTML 与本地临时文件
+dist/
+node_modules/
+*.log
+*.zip
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+.env
+.env.*
