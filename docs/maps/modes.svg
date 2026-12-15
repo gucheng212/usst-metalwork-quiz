@@ -42,7 +42,7 @@
 <path d="M554 387h25m-8 -7 8 7-8 7" fill="none" stroke="#985000" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
 <rect x="589" y="340" width="286" height="94" rx="12" fill="white"/>
 <text x="732" y="380" text-anchor="middle" font-size="23" font-weight="700" fill="#132b49">答题卡导航</text>
-<text x="732" y="412" text-anchor="middle" font-size="18" font-weight="500" fill="#48617b">不限时，交卷前可改答</text>
+<text x="732" y="412" text-anchor="middle" font-size="18" font-weight="500" fill="#48617b">限时 60 分钟，到时交卷</text>
 <path d="M879 387h25m-8 -7 8 7-8 7" fill="none" stroke="#985000" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
 <rect x="914" y="340" width="286" height="94" rx="12" fill="white"/>
 <text x="1057" y="380" text-anchor="middle" font-size="23" font-weight="700" fill="#132b49">交卷复盘</text>

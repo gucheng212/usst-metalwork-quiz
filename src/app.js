@@ -12,6 +12,94 @@ const plan = [['单选',30],['多选',5],['判断',30]];
 let homeMode='practice';
 const favorites=savedIds(readStore('jgb_fav_v1',[]));
 const drafts = new Map();
+const EXAM_MS = 60 * 60 * 1000;
+let examTick = null;
+
+// 正在答题时保存截止时刻，只有主动保存退出才改存剩余时长。
+// 旧版未限时的试卷首次继续时获得完整的 60 分钟。
+function examRemaining(attempt, now = Date.now()) {
+  const ms = Number.isFinite(attempt.deadline) ? attempt.deadline - now :
+    Number.isFinite(attempt.remainingMs) ? attempt.remainingMs : EXAM_MS;
+  return Math.max(0, Math.min(EXAM_MS, ms));
+}
+function formatDuration(ms) {
+  const seconds = Math.ceil(ms / 1000);
+  const pad = n => String(n).padStart(2, '0');
+  return pad(Math.floor(seconds / 60)) + ':' + pad(seconds % 60);
+}
+function stopExamClock() {
+  clearTimeout(examTick);
+  examTick = null;
+  if ($('examDialog').open) $('examDialog').close();
+}
+function examExpired() {
+  if (state?.mode !== 'exam') return false;
+  if (state.finished) return true;
+  if (examRemaining(state) > 0) return false;
+  showResult(true);
+  return true;
+}
+function tickExam() {
+  clearTimeout(examTick);
+  if (state?.mode !== 'exam' || state.finished) return;
+  const left = examRemaining(state);
+  $('timeLeft').textContent = formatDuration(left);
+  $('examTimer').classList.toggle('soon',left <= 300000);
+  $('examTimer').classList.toggle('urgent',left <= 60000);
+  if (left === 0) return showResult(true);
+  examTick = setTimeout(tickExam, left % 1000 || 1000);
+}
+function enterQuiz() {
+  const timed = state.mode === 'exam';
+  $('quizHead').classList.toggle('timed',timed);
+  $('examTimer').classList.toggle('hidden',!timed);
+  $('discardExam').classList.toggle('hidden',!timed);
+  if (timed) {
+    const now = Date.now();
+    state.deadline = now + examRemaining(state,now);
+    delete state.remainingMs;
+    if (examExpired()) return;
+    tickExam();
+  }
+  showView('quiz');
+  renderQuestion();
+}
+function resumeQuiz(d) {
+  state = {...d,questions:d.ids.map(id=>byId.get(id))};
+  enterQuiz();
+}
+function saveAndExit() {
+  if (!state || state.finished) return;
+  if (state.mode === 'exam') {
+    const left = examRemaining(state);
+    if (!left) return showResult(true);
+    stopExamClock();
+    state.remainingMs = left;
+    delete state.deadline;
+  }
+  saveDraft();
+  goHome();
+}
+function askExamAction(discard) {
+  if (state?.mode !== 'exam' || examExpired() || $('examDialog').open) return;
+  const missing = state.picks.filter(a=>!a.length).length;
+  $('examDialogTitle').textContent = discard ? '不保存退出本次考试？' : '确认交卷？';
+  $('examDialogText').textContent = discard
+    ? '将删除本次试卷和已选答案，无法恢复。不计成绩，不更新错题本和今日进度。'
+    : (missing ? '还有 '+missing+' 题未答，未答题不计对。' : '已完成全部 65 题。')+'交卷后不能再修改答案。';
+  const button = $('confirmExam');
+  button.textContent = discard ? '确认不保存退出' : '确认交卷';
+  button.classList.toggle('discard',discard);
+  button.onclick = () => {
+    if (state?.mode !== 'exam' || examExpired()) return;
+    if (!discard) return showResult();
+    stopExamClock();
+    saveDraft(true);
+    goHome();
+  };
+  $('examDialog').showModal();
+}
+
 function storageIssue(){
   $('storageError').textContent='浏览器无法保存数据。当前页面仍可使用，关闭或刷新后可能丢失进度。';
   $('storageError').classList.remove('hidden');
@@ -57,6 +145,10 @@ function draft(mode){
 function saveDraft(clear=false){
   const {mode,questions,idx,picks,done,config,source}=state;
   const d=clear?null:{mode,ids:questions.map(q=>q.id),idx,picks,done,config,source};
+  if (d && mode==='exam') {
+    if (Number.isFinite(state.deadline)) d.deadline=state.deadline;
+    else d.remainingMs=examRemaining(state);
+  }
   drafts.set(mode,d);writeStore('jgb_draft_v2_'+mode,d);
 }
 function updateStar(btn,q){
@@ -92,7 +184,7 @@ function updateHome(){
   $('modeHint').textContent=exam?'交卷前不显示答案和解析。':learn?'直接显示正确选项和解析，不计对错。':'单选和判断即时判题，多选和特殊题需确认提交。';
   const config=getConfig();
   const n=exam?65:buildQuestionList({...config,order:'seq'}).length;
-  $('matchCount').textContent=exam?'共 65 题':'本组 '+n+' 题';
+  $('matchCount').textContent=exam?'65 题 · 60 分钟':'本组 '+n+' 题';
   $('startBtn').disabled=!n;
   $('startBtn').textContent=n?(d?(exam?'新建试卷':'另开一组'):'开始'+(exam?'考试':learn?'背题':'刷题'))+'  →':'当前范围暂无题目';
   document.querySelectorAll('.chip').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.chapter===config.chapter)));
@@ -101,6 +193,7 @@ function updateHome(){
     $('resumeTitle').textContent='上次停在第 '+(d.idx+1)+' / '+d.ids.length+' 题';
     const q=byId.get(d.ids[d.idx]);
     $('resumeMeta').textContent=(d.source==='wrong'?'错题本 · ':'')+q.chapter+' · '+q.type+'题';
+    if(exam) $('resumeMeta').textContent += ' · 剩余 '+formatDuration(examRemaining(d));
     $('resumeBtn').textContent='继续'+(exam?'考试':learn?'背题':'刷题');
   }
 }
@@ -178,7 +271,9 @@ function init() {
   renderChapterStats();
   bindEvents();
   homeMode = ['practice','learn','exam'].includes(readStore('jgb_mode','')) ? readStore('jgb_mode') : 'practice';
-  goHome();
+  const active = homeMode==='exam' && draft('exam');
+  if (Number.isFinite(active?.deadline)) resumeQuiz(active);
+  else goHome();
 }
 
 function updateScopeLabels() {
@@ -287,8 +382,7 @@ function bindEvents(){
   $('startBtn').onclick=()=>startNew(homeMode,getConfig());
   $('resumeBtn').onclick=()=>{
     const d=draft(homeMode);if(!d)return;
-    state={...d,questions:d.ids.map(id=>byId.get(id))};
-    showView('quiz');renderQuestion();
+    resumeQuiz(d);
   };
   $('bankBtn').onclick=()=>openBank();
   $('favoriteBtn').onclick=()=>openBank('fav');
@@ -312,11 +406,24 @@ function bindEvents(){
     if(!wrongBook.size||!confirm('确定清空错题本吗？'))return;
     wrongBook.clear();saveWrongBook();updateWrongUi();buildChapterOptions();updateHome();
   };
-  $('quitBtn').onclick=()=>{saveDraft();goHome()};
+  $('quitBtn').onclick=saveAndExit;
+  $('discardExam').onclick=()=>askExamAction(true);
+  $('keepWorking').onclick=()=>$('examDialog').close();
+  document.addEventListener('visibilitychange',tickExam);
+  window.addEventListener('pageshow',tickExam);
+  window.addEventListener('storage',e=>{
+    if(e.key!=='jgb_draft_v2_exam')return;
+    // 其他标签页已接管、结束或放弃试卷，防止旧计时器重新写回。
+    drafts.delete('exam');
+    if(state?.mode==='exam'&&!state.finished){
+      stopExamClock();
+      goHome();
+    }else if(!state && homeMode==='exam')updateHome();
+  });
   $('prevBtn').onclick=()=>jump(state.idx-1);
   $('nextBtn').onclick=nextQuestion;
   $('submitBtn').onclick=submitAnswer;
-  $('handIn').onclick=handIn;
+  $('handIn').onclick=()=>askExamAction(false);
   $('retryWrongBtn').onclick=()=>begin('practice',state.missed,{},'review');
   $('againBtn').onclick=()=>{
     const {mode,config,source,questions}=state;
@@ -331,7 +438,7 @@ function bindEvents(){
   };
   $('homeBtn').onclick=goHome;
   document.addEventListener('keydown',e=>{
-    if(e.key!=='Enter'||!state||$('quizView').classList.contains('hidden')||e.target.closest('button,select'))return;
+    if(e.key!=='Enter'||$('examDialog').open||!state||$('quizView').classList.contains('hidden')||e.target.closest('button,select'))return;
     e.preventDefault();if(e.repeat)return;
     if(state.mode==='practice'&&!state.done[state.idx])submitAnswer();
     else nextQuestion();
@@ -471,7 +578,7 @@ function begin(mode,questions,config,source){
   if(source==='normal'&&mode!=='exam')saveSettings(config);
   homeMode=mode;writeStore('jgb_mode',mode);
   state={mode,questions,idx:0,picks:questions.map(()=>[]),done:questions.map(()=>false),config,source};
-  saveDraft();showView('quiz');renderQuestion();
+  enterQuiz();
 }
 function drawSheet(){
   const {idx,questions,picks}=state;
@@ -503,7 +610,7 @@ function updateHeader(){
   else $('scoreText').textContent=count?'答对 '+done.filter((v,i)=>v&&checkAnswer(questions[i],picks[i])).length+' / '+count:'未作答';
 }
 function jump(i){
-  if(!state||i<0||i>=state.questions.length)return;
+  if(!state||state.finished||examExpired()||i<0||i>=state.questions.length)return;
   state.idx=i;renderQuestion();window.scrollTo(0,0);
 }
 function applyAnswerStyles(q) {
@@ -559,7 +666,7 @@ function renderQuestion(){
     inp.disabled=locked;
     if(inp.checked&&!learn)label.classList.add('selected');
     inp.onchange=()=>{
-      if(state.idx!==idx||done[idx])return;
+      if(!state||state.finished||state.idx!==idx||done[idx]||examExpired())return;
       picks[idx]=findSelected();
       wrap.querySelectorAll('label').forEach(l=>l.classList.toggle('selected',l.querySelector('input').checked));
       if(!exam&&!multi)return submitAnswer();
@@ -599,21 +706,25 @@ function submitAnswer(){
   saveWrongBook();updateWrongUi();renderQuestion();
 }
 function nextQuestion(){
-  if(!state||state.finished)return;
+  if(!state||state.finished||examExpired())return;
   if(state.mode==='practice'&&!state.done[state.idx])return;
   if(state.mode==='learn')study.record([state.questions[state.idx]]);
   if(state.idx<state.questions.length-1)return jump(state.idx+1);
-  if(state.mode==='exam')handIn();else showResult();
+  if(state.mode==='exam')askExamAction(false);else showResult();
 }
-function handIn(){
-  if(!state||state.mode!=='exam'||state.finished)return;
-  const n=state.picks.filter(a=>!a.length).length;
-  if(!confirm((n?'还有 '+n+' 题未答，未答题不计对。':'已完成全部 65 题。')+'交卷后无法修改，确定交卷吗？'))return;
-  showResult();
-}
-function showResult(){
+function showResult(timedOut=false){
+  if(!state || state.finished)return;
   const {mode,questions,picks}=state,learn=mode==='learn',exam=mode==='exam';
-  state.finished=true;saveDraft(true);
+  state.finished=true;
+  $('examOutcome').classList.toggle('hidden',!exam);
+  if(exam){
+    stopExamClock();
+    const left = examRemaining(state);
+    $('examOutcome').textContent = timedOut || !left
+      ? '60 分钟已到，试卷已自动提交'
+      : '已交卷 · 用时 '+formatDuration(EXAM_MS-left);
+  }
+  saveDraft(true);
   const total=questions.length,wrap=$('resultWrongList');
   wrap.replaceChildren();state.missed=[];
   $('againBtn').textContent=exam?'再考一次':learn?'再背一组':'再刷一组';

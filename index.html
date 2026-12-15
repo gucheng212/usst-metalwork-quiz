@@ -81,7 +81,7 @@
               </span>
               <span>
                 <b>模拟考试</b>
-                <small>随机组卷，交卷判题</small>
+                <small>65 题，限时 60 分钟</small>
               </span>
               <i>
                 <svg class="icon check" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
@@ -195,7 +195,7 @@
                   <div>判断题<br>
                     <b>30</b> 题</div>
                 </div>
-                <p>从全题库随机抽取 65 题，不限时。可跳题、回看和改答案，交卷后统一判题。</p>
+                <p>每卷 65 题，限时 <strong>60 分钟</strong>。可跳题和改答，到时自动交卷。刷新页面或切到后台仍会计时。</p>
               </div>
               <button id="startBtn" class="primary big">开始刷题</button>
               <div class="hint" id="modeHint"></div>
@@ -229,6 +229,8 @@
               <p>每题选择一个答案。重新选择即可修改。</p>
               <h3>多选题</h3>
               <p>选全且无错选才算答对。再次点击可取消选项。</p>
+              <h3>中途退出</h3>
+              <p>「保存退出」暂停计时并保留试卷。「不保存退出」确认后删除本卷进度，不计成绩。</p>
               <h3>交卷后</h3>
               <p>正确率按答对题数除以 65 计算。未答题不计对，可在结果中查看解析。</p>
             </aside>
@@ -236,8 +238,13 @@
           <footer>学习记录和考试时间只保存在当前浏览器中。</footer>
         </section>
         <section id="quizView" class="view hidden">
-          <div class="quiz-head">
+          <div class="quiz-head" id="quizHead">
+            <div id="examTimer" class="hidden" role="timer" aria-label="模考剩余时间">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="14" r="8"/><path d="M9 2h6m-3 0v4m6 2 2-2m-8 4v4l3 2"/></svg>
+              <span>剩余时间</span><strong id="timeLeft">60:00</strong>
+            </div>
             <button id="quitBtn" class="ghost small" type="button">保存退出</button>
+            <button id="discardExam" type="button" class="ghost small hidden" aria-haspopup="dialog">不保存退出</button>
             <div class="progress-wrap">
               <div class="progress-bar" id="progressFill"></div>
             </div>
@@ -245,6 +252,15 @@
               <span id="progressText">1 / 1</span> · <span id="scoreText"></span>
             </div>
           </div>
+          <dialog id="examDialog" aria-labelledby="examDialogTitle" aria-describedby="examDialogText">
+            <h2 id="examDialogTitle"></h2>
+            <p id="examDialogText"></p>
+            <p class="exam-running">计时继续，时间到后将自动交卷。</p>
+            <div class="exam-actions">
+              <button type="button" id="keepWorking" class="ghost" autofocus>继续答题</button>
+              <button type="button" id="confirmExam" class="primary"></button>
+            </div>
+          </dialog>
           <div id="quizLayout">
             <div class="card">
               <div class="q-meta">
@@ -322,6 +338,7 @@
             <h2 id="resultTitle">练习完成</h2>
             <div id="resultScore" class="big-score">0%</div>
             <div id="resultStats" class="result-stats"></div>
+            <div id="examOutcome" class="hidden" role="status"></div>
             <div id="dailyResult"></div>
             <div class="result-actions">
               <button id="retryWrongBtn" class="primary hidden" type="button">只刷本次错题</button>

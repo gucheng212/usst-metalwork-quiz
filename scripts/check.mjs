@@ -123,6 +123,44 @@ for (const {entry,dir} of versions) {
     test("for (let i=0;i<1000;i++){const a=makeExam();assert.equal(a.length,65);assert.equal(new Set(a.map(q=>q.stem.normalize('NFKC').replace(/[\\s_，。,.、？?]/g,''))).size,65);assert(a.slice(0,30).every(q=>q.type==='单选'&&q.answer.length===1));assert(a.slice(30,35).every(q=>q.type==='多选'&&answerKeys(q).size>1));assert(a.slice(35).every(q=>q.type==='判断'))}")
     test("const multi=BANK.find(q=>q.type==='多选'&&q.answer==='AB');assert(!checkAnswer(multi,['A']));assert(!checkAnswer(multi,['A','B','C']));assert(checkAnswer(multi,['B','A']))")
     test("for(const mode of ['practice','exam','learn']){let questions=makeExam();state={mode,questions,idx:30,picks:questions.map(()=>[]),done:questions.map(()=>false),config:{},source:'normal'};state.picks[30]=['A'];saveDraft()}drafts.clear();for(const mode of ['practice','exam','learn']){assert.equal(draft(mode).idx,30);assert.equal(draft(mode).picks[30][0],'A')}saveDraft(true);assert(!draft('learn')&&draft('exam')&&draft('practice'))")
+    test(`
+      const full = 3600000, start = 10000000
+      assert.equal(EXAM_MS, full)
+      assert.equal(formatDuration(full),'60:00')
+      assert.equal(formatDuration(1),'00:01')
+      assert.equal(formatDuration(0),'00:00')
+      assert.equal(examRemaining({},start),full)
+      const end = start+full
+      const attempt = {deadline:end}
+      assert.equal(examRemaining(attempt,end+1),0)
+      assert.equal(examRemaining(attempt,end),0)
+      assert.equal(examRemaining(attempt,end-123),123)
+      state = {mode:'exam',questions:makeExam(),idx:3,config:{},source:'normal',
+        picks:Array.from({length:65},()=>[]),done:Array(65).fill(false),deadline:end}
+      for (const mode of ['practice','learn']) {
+        state.mode = mode
+        saveDraft()
+      }
+      state.mode = 'exam'
+      state.picks[3] = ['A']
+      saveDraft()
+      drafts.clear()
+      const activePaper = draft('exam')
+      assert.equal(examRemaining(activePaper,start+90000),full-90000)
+      assert.equal(activePaper.picks[3][0],'A')
+      state.remainingMs = examRemaining(activePaper,start+90000)
+      delete state.deadline
+      saveDraft()
+      drafts.clear()
+      const pausedPaper = draft('exam')
+      assert.equal(formatDuration(examRemaining(pausedPaper,end+full)),'58:30')
+      assert.equal(pausedPaper.idx,3)
+      saveDraft(true)
+      drafts.clear()
+      assert.equal(draft('exam'),null)
+      assert(draft('practice') && draft('learn'))
+    `)
+    console.log('模考 60 分钟计时、截止边界、暂停续考和清除单卷存档通过检查。')
     console.log('1,000 套试卷、全选判定和三种模式的独立存档通过检查。')
   }
   console.log(entry,'资源路径、元素编号和判题逻辑通过检查。')

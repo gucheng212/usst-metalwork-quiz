@@ -387,3 +387,44 @@ footer{text-align:center;margin:21px auto 0;font-size:12px}
  #editGoal strong{font-size:12px}
  .study-heading h2 .icon{display:none}
 }
+
+/* 模考工具栏在滚动到答题卡时仍可见 */
+#quizHead.timed{
+  display:grid;grid-template-columns:auto minmax(40px,1fr) auto auto auto;align-items:center;
+  grid-template-areas:"clock progress count save discard";gap:12px;
+  position:sticky;top:0;z-index:4;padding:10px 14px;background:#fff;
+  border:1px solid var(--line);border-radius:14px;box-shadow:0 3px 12px #1b3a750d;
+}
+.timed .progress-wrap{grid-area:progress}
+.timed .progress-meta{grid-area:count}
+.timed #quitBtn{grid-area:save;color:var(--blue-dark)}
+#discardExam{grid-area:discard;color:#ac3427;border-color:#f2d4ce}
+#discardExam:hover{background:#fff4f0}
+.timed button{white-space:nowrap;min-height:36px}
+#examTimer{grid-area:clock;display:flex;align-items:center;gap:6px;color:#1c50b5;font-size:13px;white-space:nowrap}
+#timeLeft{font-size:23px;line-height:1.3;letter-spacing:.03em;font-variant-numeric:tabular-nums}
+#examTimer.soon{color:#9f5000}
+#examTimer.urgent{color:#bd2422}
+#examDialog{padding:24px;width:min(410px,94vw);border:1px solid var(--line);border-radius:18px;color:var(--ink);box-shadow:0 14px 50px #0f224332}
+#examDialog::backdrop{background:#15294d66}
+#examDialog h2{font-size:19px;margin:0 0 12px}
+#examDialog p{font-size:15px;line-height:1.75;margin:6px 0}
+#examDialog .exam-running{color:var(--muted);font-size:13px}
+.exam-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:22px}
+.exam-actions button{min-height:42px;padding:9px 14px;font-size:14px}
+#confirmExam.discard{background:#b73325}
+#examOutcome{margin:0 0 12px;color:var(--blue-dark);font-size:14px;font-weight:600}
+@media(max-width:730px){
+  #quizHead.timed{grid-template-columns:1fr auto auto;grid-template-areas:"clock save discard" "progress count count";gap:8px;padding:10px}
+  .timed .progress-meta{text-align:right}
+  .timed button.ghost.small{font-size:13px;padding:6px 9px}
+  #examTimer{gap:4px}
+  #examTimer span{display:none}
+  #timeLeft{font-size:21px}
+}
+@media(max-width:370px){
+  #quizHead.timed{padding:8px;gap:5px}
+  .timed button.ghost.small{padding:6px;font-size:12px}
+  #timeLeft{font-size:19px}
+  #examDialog{padding:18px}
+}
